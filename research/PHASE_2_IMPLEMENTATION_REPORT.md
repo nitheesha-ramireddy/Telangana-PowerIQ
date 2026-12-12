@@ -19,19 +19,23 @@ Documented in `research/TGSLDC_HISTORICAL_COVERAGE_REPORT.md` (sampled probes; n
 ## 3) Phase 2.5 verified real-data runs (this environment)
 ### TGSLDC (state-level daily), no-DB report path
 - Ran: `PYTHONPATH=src .venv/bin/python scripts/fetch_tgsldc_range.py --from 2026-12-06 --to 2026-12-10 --out data/raw/electricity/tgsldc --reports-dir data/reports`
-- Result: HTTP 200, raw XLSX saved with SHA-256 and provenance in report `data/reports/tgsldc_2026-12-06_to_2026-12-10_report.json`. Parsed 5 rows, validation passed (no issues/warnings). (See also earlier `tgsldc_2026-12-01_to_2026-12-05_report.json`.)
+- Result: HTTP 200, raw XLSX saved with SHA-256/provenance in `data/reports/tgsldc_2026-12-06_to_2026-12-10_report.json` (parsed 5 rows, validation passed). See also `data/reports/tgsldc_2026-12-01_to_2026-12-05_report.json`.
 
-### TGSLDC DB ingestion (development DB)
-- Attempted via `scripts/run_ingestion.py tgsldc --from 2026-12-06 --to 2026-12-10` (uses `DATABASE_URL`). **Failed** due to PostgreSQL authentication error in this environment (no credentials exposed). **No verified DB persistence** for this range in dev DB from this run.
+### TGSLDC DB ingestion (development DB, verified)
+- Dev DB (`telangana_poweriq`, localhost:5433) connected after correcting local `.env` `DATABASE_URL`; Alembic migrated to head (`0002_state_level_unique_index`) before ingestion.
+- Baseline (before this ingestion): electricity_observations 75, weather_observations 240, ingestion_runs 20, data_sources 3, districts 1.
+- First ingest: `scripts/run_ingestion.py tgsldc --from 2026-12-06 --to 2026-12-10` → `data/reports/ingest_tgsldc_2026-12-06_2026-12-10.json` (run_id **21**, status success, parsed 5 rows, **accepted_inserts_attempted 75**, validation passed). Dev counts after: electricity_observations **150**, ingestion_runs **21**.
+- Idempotency rerun (same command): run_id **23**, `accepted_inserts_attempted 0`, validation passed; dev counts unchanged (electricity_observations **150**, ingestion_runs **24** after subsequent Open-Meteo steps below). No duplicate observations created.
 
-### Open-Meteo (Hyderabad, verified coords only), collector/cache
-- Direct collector call for `2025-12-03`–`2025-12-04` (lat 17.366, lon 78.476, `Asia/Kolkata`, required hourly vars) produced cached JSON: `data/raw/weather/open-meteo/openmeteo_476103cbd616a8f5_2025-12-03_2025-12-04.json` with `_provenance` (provider open-meteo, archive endpoint, params, fetched UTC, model/reanalysis note).
+### Open-Meteo (Hyderabad, verified coords only)
+- Cached API response used/fetched previously: `data/raw/weather/open-meteo/openmeteo_476103cbd616a8f5_2025-12-03_2025-12-04.json` (provenance: open-meteo archive, `timezone=Asia/Kolkata`, hourly vars as specified, model/reanalysis note).
 
-### Open-Meteo DB ingestion (development DB)
-- Attempted via `scripts/run_ingestion.py openmeteo-hyderabad --start 2025-12-03 --end 2025-12-04`. **Failed** due to PostgreSQL authentication error in this environment. **No verified DB persistence** for this range in dev DB from this run.
+### Open-Meteo DB ingestion (development DB, verified)
+- First ingest: `scripts/run_ingestion.py openmeteo-hyderabad --start 2025-12-03 --end 2025-12-04` → `data/reports/ingest_openmeteo_hyderabad_2025-12-03_2025-12-04.json` (run_id **22**, status success, **inserted 240**, cache path recorded). Dev counts after: weather_observations **480**, ingestion_runs **22**.
+- Idempotency rerun: run_id **24**, `inserted 0`; dev counts unchanged (weather_observations **480**, ingestion_runs **24**). No duplicate observations created.
 
-### Test database (verified earlier / rechecked context)
-- `TEST_DATABASE_URL`-based integration tests passed in prior runs (12 passed, 0 failed, 0 skipped in full suite run recorded previously). Test DB contained: electricity_observations 75, weather_observations 240, ingestion_runs 4, data_sources 2, districts 1 (Hyderabad) at the time of that check (see `data/reports/db_ingestion_summary_2026-12-12.json`).
+### Test database
+- `TEST_DATABASE_URL`-based integration tests: **12 passed, 0 failed, 0 skipped** (full suite). Test DB remains separate from dev DB.
 
 ## 4) District weather coverage
 - `src/poweriq/config/districts.py`: exactly 33 unique districts; only **Hyderabad** has verified lat/lon and `coordinate_source`. All others null. No coordinates invented. Open-Meteo ingestion path enforces Hyderabad-only verification in code.
