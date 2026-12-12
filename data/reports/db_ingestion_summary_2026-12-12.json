@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-12T15:50:00Z (approx)",
+  "database": "telangana_poweriq (PostgreSQL 17, localhost:5433)",
+  "tgslc_ingestion": {
+    "range": "2026-12-01 to 2026-12-05",
+    "downloaded_file": "data/raw/electricity/tgsldc/tgsldc_psp_2026-12-01_to_2026-12-05_2026-12-12T15-45-45.581810+00-00.xlsx",
+    "parsed_rows": 5,
+    "electricity_observations_inserted_first_run": 75,
+    "electricity_observations_after_idempotent_rerun": 75,
+    "ingestion_runs_total": 1
+  },
+  "openmeteo_ingestion": {
+    "district": "Hyderabad (verified coords 17.366,78.476)",
+    "range": "2025-12-01 to 2025-12-02",
+    "cache_file": "data/raw/weather/open-meteo/openmeteo_f2d5b6ac2b0809d9_2025-12-01_2025-12-02.json",
+    "weather_observations_inserted_first_run": 240,
+    "weather_observations_after_idempotent_rerun": 240,
+    "ingestion_runs_total_for_weather": 2
+  }
+}
