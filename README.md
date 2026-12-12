@@ -1,2 +1,63 @@
-# Telangana-PowerIQ
-a research-oriented electricity consumption analytics and hourly load forecasting platform for Telangana.
+# Telangana PowerIQ
+
+Research-oriented electricity consumption analytics and hourly load forecasting platform for Telangana (Phase 1–2 in progress).
+
+## Current scientifically supported scope (important)
+- **Electricity (verified public sources):** Telangana **state-level daily** Power Supply Position data via TGSLDC public export (XLSX). **No public district-wise hourly electricity demand** was found in Phase 1 research.
+- **Weather:** Open-Meteo Historical Weather API (model/reanalysis-derived). Data are **not** direct district weather-station measurements.
+- **District coordinates:** Only **Hyderabad** has a verified representative coordinate recorded (`src/poweriq/config/districts.py`, source documented in `research/DISTRICT_COORDINATE_SOURCES.md`). Other districts are **unverified** (coordinates null); collectors must not fabricate them.
+
+## Repository layout (key parts)
+- `research/` — Phase 1/2 reports, audits, methodology, data dictionary, coverage and quality notes.
+- `src/poweriq/` — collectors, parsers, validation, storage models/migrations scaffolding.
+- `scripts/fetch_tgsldc_range.py` — fetch + parse + validate TGSLDC range, write JSON report to `data/reports/`.
+- `data/raw/`, `data/processed/`, `data/reports/` — local data artifacts (gitignored).
+- `migrations/` — Alembic migrations (PostgreSQL).
+
+## Prerequisites
+- Python 3.11+ (project metadata); development tested with a local venv (e.g. Python 3.14 in this workspace).
+- For DB features: PostgreSQL (project targets PostgreSQL + SQLAlchemy/Alembic/psycopg). SQLite is **not** a supported substitute for the intended architecture.
+
+## Setup
+```bash
+cd /path/to/Telangana-PowerIQ
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+(Or use `uv venv` / `uv pip install -e ".[dev]"` if available.)
+
+## Environment
+Copy `.env.example` to `.env` and set:
+- `DATABASE_URL` (e.g. `postgresql+psycopg://USER:PASSWORD@HOST:5432/telangana_poweriq`)
+- Optional TGSLDC/Open-Meteo overrides as documented in `.env.example`
+
+**Never commit `.env` or credentials.**
+
+## PostgreSQL (notes)
+- Install and start PostgreSQL, create a dedicated dev database and user.
+- Run migrations: `alembic upgrade head`
+- In some local setups (e.g. peer auth), you may need to configure `pg_hba.conf` or use password auth; ensure `DATABASE_URL` matches.
+
+## TGSLDC (state-level daily)
+Fetch, parse, validate a date range and write a JSON report:
+```bash
+PYTHONPATH=src python scripts/fetch_tgsldc_range.py --from 2026-12-01 --to 2026-12-05 --out data/raw/electricity/tgsldc --reports-dir data/reports
+```
+Raw XLSX files are stored under `data/raw/electricity/tgsldc/` (gitignored). Reports under `data/reports/`.
+
+## Open-Meteo (weather, model/reanalysis-derived)
+Use `poweriq.collectors.open_meteo_collector.fetch_open_meteo_archive(...)` (see `src/poweriq/collectors/open_meteo_collector.py`). Only use verified coordinates (currently Hyderabad). Cached JSON is written under the specified output directory.
+
+## Tests
+```bash
+PYTHONPATH=src pytest -v
+```
+
+## Known limitations
+- No public district-wise hourly electricity demand datasets identified; do not fabricate or derive district hourly electricity from state totals.
+- TGSLDC public export is daily/state-level; historical depth/continuity must be verified per range (see `research/TGSLDC_HISTORICAL_COVERAGE_REPORT.md`).
+- DB ingestion/orchestration code exists in scaffold form (`src/poweriq/storage/ingest_*.py`, models, migrations) but end-to-end DB persistence was **not verified** in all environments (PostgreSQL auth/setup may block). See `research/PHASE_2_IMPLEMENTATION_REPORT.md`.
+
+## Do not do (Phase 2 boundary)
+No ML training, no forecasting APIs, no frontend dashboards in Phase 2. Wait for review/approval before Phase 3.
