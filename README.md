@@ -40,14 +40,22 @@ Copy `.env.example` to `.env` and set:
 - In some local setups (e.g. peer auth), you may need to configure `pg_hba.conf` or use password auth; ensure `DATABASE_URL` matches.
 
 ## TGSLDC (state-level daily)
-Fetch, parse, validate a date range and write a JSON report:
+Fetch, parse, validate a date range and write a JSON report (no DB):
 ```bash
 PYTHONPATH=src python scripts/fetch_tgsldc_range.py --from 2026-12-01 --to 2026-12-05 --out data/raw/electricity/tgsldc --reports-dir data/reports
+```
+Ingest into PostgreSQL (downloads/parses/validates/persists, idempotent):
+```bash
+PYTHONPATH=src python scripts/run_ingestion.py tgsldc --from 2026-12-01 --to 2026-12-05
 ```
 Raw XLSX files are stored under `data/raw/electricity/tgsldc/` (gitignored). Reports under `data/reports/`.
 
 ## Open-Meteo (weather, model/reanalysis-derived)
-Use `poweriq.collectors.open_meteo_collector.fetch_open_meteo_archive(...)` (see `src/poweriq/collectors/open_meteo_collector.py`). Only use verified coordinates (currently Hyderabad). Cached JSON is written under the specified output directory.
+Ingest Hyderabad only (verified coords) into PostgreSQL (cached API calls, idempotent):
+```bash
+PYTHONPATH=src python scripts/run_ingestion.py openmeteo-hyderabad --start 2025-12-01 --end 2025-12-02
+```
+Cached JSON under `data/raw/weather/open-meteo/`. Only Hyderabad is supported until more district coordinates are verified.
 
 ## Tests
 ```bash

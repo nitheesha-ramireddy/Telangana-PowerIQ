@@ -17,8 +17,8 @@
 
 | Requested range (from–to) | HTTP result | File saved (test) | Notes |
 |---|---|---|---|
-| 2026-12-01 – 2026-12-12 | 200 | `2026_12.xlsx` | Sheet: `01-12-2026 to 12-12-2026`, data rows present (12 daily rows observed in file structure). |
-| 2026-11-01 – 2026-11-30 | 200 | `2026_11.xlsx` | Sheet named by range; daily rows present for the month (e.g., through end of Nov in that file). |
+| 2026-12-01 – 2026-12-12 | 200 | `2026_12.xlsx` (temp) | Sheet named by range; daily rows present. |
+| 2026-11-01 – 2026-11-30 | 200 | `2026_11.xlsx` | Data present. |
 | 2026-10-01 – 2026-10-31 | 200 | `2026_10.xlsx` | Data present. |
 | 2026-09-01 – 2026-09-30 | 200 | `2026_09.xlsx` | Data present. |
 | 2026-06-01 – 2026-06-30 | 200 | `2026_06.xlsx` | Data present. |
@@ -28,12 +28,18 @@
 | 2025-01-01 – 2025-01-31 | 200 | `2025_01.xlsx` | Data present. |
 | 2024-01-01 – 2024-01-31 | 200 | `2024_01.xlsx` | Data present. |
 | 2023-01-01 – 2023-01-31 | 200 | `2023_01.xlsx` | Data present. |
-| 2020-01-01 – 2020-01-31 | 200 | `2020_01.xlsx` | Data present. |
-| 2019-01-01 – 2019-01-31 | 200 | `2019_01.xlsx` | HTTP 200; file produced (not deeply reprinted here but downloaded successfully in test run). |
-| 2018-01-01 – 2018-01-31 | 200 | `2018_01.xlsx` | HTTP 200; file produced. |
-| 2016-01-01 – 2016-01-31 | 200 | `2016_01.xlsx` | HTTP 200; file produced with daily rows (inspected sample: e.g. 31-01-2016 present). |
+| 2022-01-01 – 2022-01-31 | 200 | (probe only) | HTTP 200 returned (content length observed in probe). |
+| 2021-01-01 – 2021-01-31 | 200 | (probe only) | HTTP 200 returned. |
+| 2020-01-01 – 2020-01-31 | 200 | `2020_01.xlsx` | Data present (inspected earlier). |
+| 2019-01-01 – 2019-01-31 | 200 | `2019_01.xlsx` | HTTP 200. |
+| 2018-01-01 – 2018-01-31 | 200 | `2018_01.xlsx` | HTTP 200. |
+| 2017-01-01 – 2017-01-31 | 200 | (probe only) | HTTP 200 returned. |
+| 2016-01-01 – 2016-01-31 | 200 | `2016_01.xlsx` | HTTP 200; daily rows observed (e.g. 31-01-2016). |
+| 2015-01-01 – 2015-01-31 | 200 | (probe only) | HTTP 200 returned. |
+| 2014-01-01 – 2014-01-31 | 200 | (probe only) | HTTP 200 returned. |
+| 2010-01-01 – 2010-01-31 | 200 | (probe only) | HTTP 200 returned (smaller file size observed in probe). |
 
-**Not exhaustively tested:** every month/year between 2016–2026, very large multi-year ranges in one request, or all historical years before 2016 beyond the spot checks above. Results above are **observed for the listed ranges only**.
+**Additional probe (2026-12-12):** Extended spot checks suggest the endpoint responds with XLSX (200) for sampled months across 2010–2026. **Not exhaustively tested** for every month/year; contiguity and internal completeness per month were not fully validated beyond earlier samples. Real historical depth (true earliest available in archive) is **not proven** by these probes alone.
 
 ---
 
