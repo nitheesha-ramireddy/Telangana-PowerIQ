@@ -58,6 +58,7 @@ PYTHONPATH=src python scripts/run_ingestion.py openmeteo-hyderabad --start 2025-
 Cached JSON under `data/raw/weather/open-meteo/`. Only Hyderabad is supported until more district coordinates are verified.
 
 ## Tests
+Set up a dedicated PostgreSQL test database and `TEST_DATABASE_URL` in `.env` (must differ from `DATABASE_URL`). Integration tests are skipped if `TEST_DATABASE_URL` is unset/unreachable or equals `DATABASE_URL`.
 ```bash
 PYTHONPATH=src pytest -v
 ```

@@ -1,4 +1,4 @@
-"""PostgreSQL integration tests. Skipped if DATABASE_URL is not set/unreachable."""
+"""PostgreSQL integration tests. Require TEST_DATABASE_URL (separate from DATABASE_URL)."""
 
 from __future__ import annotations
 
@@ -7,44 +7,65 @@ from datetime import date
 
 import pytest
 from dotenv import load_dotenv
-from sqlalchemy import text
+from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 
 load_dotenv()
 
 
-def _db_available() -> bool:
-    url = os.getenv("DATABASE_URL")
-    if not url:
-        return False
-    try:
-        from poweriq.storage.db import get_engine
+def _get_test_url() -> str | None:
+    return os.getenv("TEST_DATABASE_URL")
 
-        engine = get_engine()
+
+def _refuse_if_same_db(test_url: str, dev_url: str | None) -> None:
+    if dev_url and test_url.strip() == dev_url.strip():
+        raise RuntimeError(
+            "TEST_DATABASE_URL must be different from DATABASE_URL. "
+            "Refusing to run integration tests against the development database."
+        )
+
+
+def _db_available() -> tuple[bool, str]:
+    test_url = _get_test_url()
+    if not test_url:
+        return False, "TEST_DATABASE_URL is not set; skipping PostgreSQL integration tests."
+    dev_url = os.getenv("DATABASE_URL")
+    try:
+        _refuse_if_same_db(test_url, dev_url)
+    except RuntimeError as e:
+        return False, str(e)
+    try:
+        engine = create_engine(test_url, pool_pre_ping=True)
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
-        return True
-    except Exception:
-        return False
+        return True, ""
+    except Exception as e:
+        return False, f"TEST_DATABASE_URL not reachable: {type(e).__name__}"
 
 
-pytestmark = pytest.mark.skipif(not _db_available(), reason="PostgreSQL DATABASE_URL not set or unreachable")
+_ok, _skip_reason = _db_available()
+pytestmark = pytest.mark.skipif(not _ok, reason=_skip_reason)
+
+
+def _test_engine():
+    from sqlalchemy import create_engine
+
+    return create_engine(os.environ["TEST_DATABASE_URL"], pool_pre_ping=True)
 
 
 def test_db_connectivity():
-    from poweriq.storage.db import get_engine
     from sqlalchemy import text
 
-    engine = get_engine()
+    engine = _test_engine()
     with engine.connect() as conn:
         assert conn.execute(text("SELECT 1")).scalar() == 1
 
 
 def test_transaction_rollback():
-    from poweriq.storage.db import SessionLocal, get_engine
+    from poweriq.storage.db import SessionLocal
     from poweriq.storage.models import DataSource
 
-    s = SessionLocal(bind=get_engine())
+    s = SessionLocal(bind=_test_engine())
     try:
         ds = DataSource(name="__pytest_rollback_ds__", source_type="test", base_url=None, notes="tmp")
         s.add(ds)
@@ -59,10 +80,10 @@ def test_transaction_rollback():
 def test_unique_constraint_electricity_observation_non_null_district():
     # This test documents behavior; for NULL district_id, Postgres default unique allows multiples.
     # We test with a non-null district case by creating a temp district.
-    from poweriq.storage.db import SessionLocal, get_engine
+    from poweriq.storage.db import SessionLocal
     from poweriq.storage.models import DataSource, District, ElectricityObservation
 
-    s = SessionLocal(bind=get_engine())
+    s = SessionLocal(bind=_test_engine())
     try:
         ds = s.query(DataSource).filter_by(name="__pytest_elec_ds2__").first()
         if ds is None:
@@ -117,10 +138,10 @@ def test_unique_constraint_electricity_observation_non_null_district():
 
 
 def test_foreign_key_constraint_electricity_observation():
-    from poweriq.storage.db import SessionLocal, get_engine
+    from poweriq.storage.db import SessionLocal
     from poweriq.storage.models import ElectricityObservation
 
-    s = SessionLocal(bind=get_engine())
+    s = SessionLocal(bind=_test_engine())
     try:
         eo = ElectricityObservation(
             data_source_id=999999999,  # non-existent
@@ -140,11 +161,11 @@ def test_foreign_key_constraint_electricity_observation():
 
 
 def test_tgslc_idempotent_reingest_small_range():
-    from poweriq.storage.db import SessionLocal, get_engine
+    from poweriq.storage.db import SessionLocal
     from poweriq.storage.ingest_tgsldc import ingest_tgsldc_range
     from poweriq.storage.models import ElectricityObservation
 
-    s = SessionLocal(bind=get_engine())
+    s = SessionLocal(bind=_test_engine())
     try:
         res = ingest_tgsldc_range(s, "2026-12-01", "2026-12-05")
         assert res["status"] in ("success", "partial")
@@ -158,11 +179,11 @@ def test_tgslc_idempotent_reingest_small_range():
 
 
 def test_openmeteo_idempotent_reingest_hyderabad():
-    from poweriq.storage.db import SessionLocal, get_engine
+    from poweriq.storage.db import SessionLocal
     from poweriq.storage.ingest_open_meteo import ingest_open_meteo_hyderabad
     from poweriq.storage.models import WeatherObservation
 
-    s = SessionLocal(bind=get_engine())
+    s = SessionLocal(bind=_test_engine())
     try:
         res = ingest_open_meteo_hyderabad(s, "2025-12-01", "2025-12-02")
         assert res["status"] == "success"
