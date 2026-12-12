@@ -24,8 +24,8 @@ See `research/TGSLDC_HISTORICAL_COVERAGE_REPORT.md` for sampled ranges (e.g. 201
 - DB persistence of this range in the **development database was not verified** in this run due to dev DB authentication failure (see Phase 2.5 report). Test DB previously contained verified ingestions (75 electricity rows for 2026-12-01..05, 240 weather rows for 2025-12-01..02 in prior validated state) per `data/reports/db_ingestion_summary_2026-12-12.json` and test runs.
 
 ## Database / pipeline
-- PostgreSQL + Alembic migrations exist (`0001_initial_schema`, `0002_state_level_unique_index`); test DB validated to head with partial unique index `uq_elec_obs_state_unique`. Development DB connectivity not confirmed in this environment (auth error) — do not assume counts without a verified connection.
+- PostgreSQL + Alembic migrations exist (`0001_initial_schema`, `0002_state_level_unique_index`); both test DB and dev DB validated to head with partial unique index `uq_elec_obs_state_unique` (dev migrated during this verification). Test DB integration tests pass (12 passed). Dev DB real ingestions verified for TGSLDC 2026-12-06..10 and Open-Meteo Hyderabad 2025-12-03..04 with idempotent reruns recorded.
 
 ## Summary
-- TGSLDC: accessible for tested ranges; recent controlled range 2026-12-06..10 downloaded/parsed/validated successfully with provenance and reports. DB persistence for that range not completed in dev DB here due to auth blocker.
-- Open-Meteo: real fetch + cached provenance verified for a small Hyderabad range; DB persistence unverified in dev DB here due to auth blocker.
+- TGSLDC: accessible for tested ranges; 2026-12-06..10 downloaded/parsed/validated with provenance and reports; persisted to dev DB (runs 21 then rerun 23, no duplicate rows).
+- Open-Meteo: cached real fetch verified for Hyderabad 2025-12-03..04 with provenance; persisted to dev DB (runs 22 then rerun 24, no duplicate rows).
