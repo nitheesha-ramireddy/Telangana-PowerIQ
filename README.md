@@ -66,7 +66,7 @@ PYTHONPATH=src pytest -v
 ## Known limitations
 - No public district-wise hourly electricity demand datasets identified; do not fabricate or derive district hourly electricity from state totals.
 - TGSLDC public export is daily/state-level; historical depth/continuity must be verified per range (see `research/TGSLDC_HISTORICAL_COVERAGE_REPORT.md`).
-- DB ingestion/orchestration code exists in scaffold form (`src/poweriq/storage/ingest_*.py`, models, migrations) but end-to-end DB persistence was **not verified** in all environments (PostgreSQL auth/setup may block). See `research/PHASE_2_IMPLEMENTATION_REPORT.md`.
+- DB models, migrations, ingestion helpers, and CLI exist; PostgreSQL integration tests run against a dedicated `TEST_DATABASE_URL`. Development DB end-to-end persistence may be blocked by local auth/config (do not substitute SQLite). See `research/PHASE_2_IMPLEMENTATION_REPORT.md`.
 
 ## Do not do (Phase 2 boundary)
 No ML training, no forecasting APIs, no frontend dashboards in Phase 2. Wait for review/approval before Phase 3.
