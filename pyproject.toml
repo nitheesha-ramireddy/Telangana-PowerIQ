@@ -21,6 +21,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "pytest>=8.0",
+  "jupyter>=1.0",
+  "ipykernel>=6.0",
+  "matplotlib>=3.8",
 ]
 
 [tool.setuptools]
