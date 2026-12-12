@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from poweriq.collectors.tgsldc_collector import download_tgsldc_xlsx
@@ -63,20 +64,23 @@ def ingest_tgsldc_range(
 
         accepted = 0
         flagged = len(validation["issues"]) + len(validation["warnings"])
+        from datetime import date as ddate
+
         for row in parsed.rows:
             obs_date = row["observation_date"]
             for src_key, metric_name, unit in METRIC_MAP:
                 val = row.get(src_key)
                 if val is None:
                     continue
-                # upsert-like: try to find existing
-                from datetime import date as ddate
-
+                try:
+                    obs_d = ddate.fromisoformat(obs_date)
+                except ValueError:
+                    continue
                 existing = (
                     session.query(ElectricityObservation)
                     .filter_by(
                         data_source_id=ds.id,
-                        observation_date=ddate.fromisoformat(obs_date),
+                        observation_date=obs_d,
                         metric_name=metric_name,
                         district_id=None,
                     )
@@ -87,7 +91,7 @@ def ingest_tgsldc_range(
                 eo = ElectricityObservation(
                     ingestion_run_id=run.id,
                     data_source_id=ds.id,
-                    observation_date=ddate.fromisoformat(obs_date),
+                    observation_date=obs_d,
                     geography_level="state",
                     district_id=None,
                     metric_name=metric_name,
@@ -96,8 +100,14 @@ def ingest_tgsldc_range(
                     raw_source_ref=meta["path"],
                     raw_file_checksum=meta.get("sha256_sha256"),
                 )
-                session.add(eo)
-                accepted += 1
+                try:
+                    with session.begin_nested():
+                        session.add(eo)
+                        session.flush()
+                    accepted += 1
+                except IntegrityError:
+                    session.rollback()  # rollback savepoint
+                    continue
 
         run.status = "success" if validation["passed"] else "partial"
         run.finished_at = datetime.now(timezone.utc)
