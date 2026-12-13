@@ -1,33 +1,19 @@
 # Data Overlap Analysis (Electricity vs Weather)
 
-## Datasets
-- **Electricity:** TGSLDC state-level daily (`electricity_observations`, geography state), dates **2026-12-01 … 2026-12-10**.
-- **Weather:** Open-Meteo hourly for **Hyderabad** only (`weather_observations`), timestamps **2025-12-01 00:00:00+05:30 … 2025-12-04 23:00:00+05:30**.
+## Datasets (current verified state)
+- **Electricity:** TGSLDC state-level daily (`electricity_observations`, `district_id` NULL), **2020-01-01 … 2026-12-10** (2,534 distinct dates; see `HISTORICAL_ELECTRICITY_COVERAGE.md`). Gaps include 2022-02-14, 2022-07-23; 2026 ends 2026-12-10.
+- **Weather:** Open-Meteo hourly for **Hyderabad** only (`weather_observations`), **2025-12-01 00:00:00+05:30 … 2025-12-04 23:00:00+05:30** (model/reanalysis-derived, not station data).
 
-## Date/time coverage comparison
-| Aspect | Electricity | Weather |
-|---|---|---|
-| Granularity | Daily (one date per observation row set) | Hourly (timezone-aware, +05:30) |
-| Range | 2026-12-01–2026-12-10 | 2025-12-01–2025-12-04 |
-| Overlap (calendar dates) | — | **None** |
+## Overlap (calendar dates, Asia/Kolkata context for weather timestamps)
+- **Common dates between electricity and weather windows:** none in the currently persisted sets (electricity coverage around that period exists in general, but the **weather sample collected** is only 2025-12-01..04 while the full electricity history is much larger; no other overlapping weather windows are stored beyond that sample in this audit context).
+- **Practical note:** To assess overlap precisely, compare distinct electricity dates in 2025-12-01..04 against weather dates — that is feasible via queries, but **no joint EDA/correlation is performed in Phase 3.2**. Any future overlap analysis must state timezone alignment rules explicitly.
 
-## Overlap result
-- **Common dates:** none.
-- **Electricity dates without weather:** all 10 dates (2026-12-01..10).
-- **Weather dates without electricity:** all 4 calendar dates (2025-12-01..04) have no matching electricity rows in the same period.
+## Spatial limitation (critical)
+- Electricity is **Telangana state-level**. Weather is **Hyderabad single-point/representative** (model/reanalysis). **Do not** equate Hyderabad conditions to statewide conditions or join as spatially equivalent.
 
-## Can daily aggregation be meaningful now?
-- Not for cross-dataset relationship analysis, because there is **no temporal overlap** between the persisted electricity window and the persisted Hyderabad weather window.
-- Any future aggregation (e.g. daily mean/max weather vs daily electricity metrics) would require overlapping time ranges and an explicit decision about alignment (which hour window maps to which “day” in TGSLDC reporting), plus documentation of assumptions.
+## Feasibility
+- **Electricity–weather relationship/correlation analysis is out of scope for Phase 3.2.** Before any such work: collect overlapping periods with documented provenance, define daily alignment (e.g. calendar day in Asia/Kolkata), and treat spatial mismatch as a hard limitation.
 
-## Critical spatial interpretation
-- Electricity is **Telangana state-level** totals/metrics. Weather is **Hyderabad point/representative location only** (model/reanalysis).  
-- **Do not** claim Hyderabad weather represents statewide conditions or join them as if spatially equivalent.
-
-## Feasibility statement (current state)
-- **Electricity–weather relationship analysis is not feasible** with the currently persisted, overlapping-free data. To enable it, at minimum: (1) collect overlapping electricity and Hyderabad weather for the same period (and document), or (2) expand scope only with verified data and clear spatial caveats (still not statewide electricity ↔ single-point weather).
-
-## Recommendations (next data steps)
-1. Ingest TGSLDC for dates overlapping the existing weather window (2025-12-01..04) **or** ingest Open-Meteo for dates overlapping electricity (2026-12-01..10), using the same verified methods and provenance rules.
-2. If analysis proceeds, define a clear daily alignment rule (e.g. calendar date in Asia/Kolkata) and state it explicitly before merging.
-3. Consider whether additional verified district coordinates/weather are needed; do not infer statewide weather from Hyderabad alone.
+## Recommendations
+1. If desired later, ingest Open-Meteo for verified electricity date ranges of interest (chunked) or ingest TGSLDC for periods matching any new weather work — always with idempotency and provenance.
+2. Document alignment assumptions before merging any time series.
