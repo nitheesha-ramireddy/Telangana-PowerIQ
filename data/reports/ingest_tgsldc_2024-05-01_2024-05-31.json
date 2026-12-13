@@ -1,0 +1,36 @@
+{
+  "kind": "tgsldc",
+  "generated_at_utc": "2026-12-13T03:51:06.603129+00:00",
+  "params": {
+    "from": "2024-05-01",
+    "to": "2024-05-31"
+  },
+  "result": {
+    "run_id": 61,
+    "status": "success",
+    "download": {
+      "source_url": "https://tgsldc.in/power-supply-position/download",
+      "request_params": {
+        "from": "2024-05-01",
+        "to": "2024-05-31"
+      },
+      "retrieved_at_utc": "2026-12-13T03:51:05.270622+00:00",
+      "http_status": 200,
+      "path": "data/raw/electricity/tgsldc/tgsldc_psp_2024-05-01_to_2024-05-31_2026-12-13T03-51-05.270622+00-00.xlsx",
+      "sha256_sha256": "29e66d11c3c664e82d59c719f42e74e57a0ecbd36be8229452bd793efddaf7e7",
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 6967
+    },
+    "parsed_rows": 31,
+    "accepted_inserts_attempted": 465,
+    "validation": {
+      "row_count": 31,
+      "distinct_dates": 31,
+      "duplicates": [],
+      "out_of_range_dates": [],
+      "issues": [],
+      "warnings": [],
+      "passed": true
+    }
+  }
+}
