@@ -1,0 +1,4 @@
+{
+  "status": "partial",
+  "note": "Phase 6 implementation started: statsmodels installed in venv; full rolling-origin statistical evaluation is complex with calendar gaps. See research docs for planned approach."
+}
