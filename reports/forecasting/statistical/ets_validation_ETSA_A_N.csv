@@ -1,0 +1,3 @@
+method,config,forecast_date,forecast_origin_date,segment_start,segment_length,predicted_value,actual_value,eligible,unavailable_reason,fit_ok,fit_warning
+ets,"ETS(A,A,N)",2024-01-01,2023-12-31,2022-07-24,526,222.62409723351558,221.133,True,,True,
+ets,"ETS(A,A,N)",2024-01-02,2024-01-01,2022-07-24,527,221.21726420072943,228.622,True,,True,
