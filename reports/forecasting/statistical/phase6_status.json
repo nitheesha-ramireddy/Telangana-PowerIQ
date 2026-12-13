@@ -1,4 +1,8 @@
 {
-  "status": "partial",
-  "note": "Phase 6 implementation started: statsmodels installed in venv; full rolling-origin statistical evaluation is complex with calendar gaps. See research docs for planned approach."
+  "status": "partial_implementation",
+  "summary": "SARIMAX/ETS code and tests added; smoke run (max-val-days=2) produced outputs. Full rolling-origin runs not completed due to compute/runtime.",
+  "artifacts": [
+    "phase6_results.json (smoke)",
+    "per-config CSVs from smoke run"
+  ]
 }

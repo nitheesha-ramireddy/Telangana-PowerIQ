@@ -1,0 +1,3 @@
+method,config,forecast_date,forecast_origin_date,predicted_value,actual_value,eligible,unavailable_reason,fit_ok,fit_warning
+sarimax,"ARIMA(1,1,1)",2024-01-01,2023-12-31,221.48646505851096,221.133,True,,True,
+sarimax,"ARIMA(1,1,1)",2024-01-02,2024-01-01,221.1806474297529,228.622,True,,True,
