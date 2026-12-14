@@ -56,8 +56,6 @@ const navItems: NavItem[] = [
   { id: 'daily-analytics', label: 'Daily Analytics', icon: 'chart' },
   { id: 'monthly-analytics', label: 'Monthly Analytics', icon: 'calendar' },
   { id: 'forecasting', label: 'Forecasting', icon: 'forecast' },
-  { id: 'model-insights', label: 'Model Insights', icon: 'cpu' },
-  { id: 'data-quality', label: 'Data Quality', icon: 'database' },
 ];
 
 function PageTitle({ id, title, subtitle }: { id: string; title: string; subtitle: string }) {
@@ -286,6 +284,12 @@ export default function App() {
               <span className="source-dot" />
               <div><small>Data source</small><strong>TGSLDC</strong></div>
             </div>
+            {latestForecast?.data_freshness_status && (
+              <div className="freshness" title={latestForecast.data_freshness_detail || ''}>
+                <span className={`source-dot ${latestForecast.data_freshness_status === 'fresh' ? '' : 'warn'}`} />
+                <div><small>Freshness</small><strong>{latestForecast.data_freshness_status}</strong></div>
+              </div>
+            )}
             <button className="button refresh-button" onClick={refreshAll} disabled={refreshing}>
               <Icon name="refresh" />
               {refreshing ? 'Refreshing' : 'Refresh'}
@@ -435,60 +439,7 @@ export default function App() {
             </div>
           </section>
 
-          <section id="model-insights" className="section-block">
-            <div className="panel">
-              <PanelHeader title="Model insights" subtitle="Documented evaluation setup and model configuration" />
-              {modelInfo && (
-                <div className="model-summary">
-                  <div><small>Model family</small><strong>{modelInfo.model_family}</strong></div>
-                  <div><small>Algorithm</small><strong>{modelInfo.algorithm}</strong></div>
-                  <div><small>Selected alpha</small><strong>{modelInfo.selected_alpha ?? '—'}</strong></div>
-                  <div><small>Feature count</small><strong>{modelInfo.feature_count}</strong></div>
-                  <div><small>Training range</small><strong>{modelInfo.training_date_range && Object.values(modelInfo.training_date_range).length ? JSON.stringify(modelInfo.training_date_range) : '—'}</strong></div>
-                  <div><small>Horizon</small><strong>{modelInfo.forecast_horizon}</strong></div>
-                </div>
-              )}
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead><tr><th>Model</th><th>Val MAE (MU)</th><th>Test MAE (MU)</th><th>Test RMSE (MU)</th><th>Test WAPE (%)</th></tr></thead>
-                  <tbody>
-                    <tr><td>Naive</td><td>~7.330</td><td>~7.870</td><td>~12.141</td><td>~3.424</td></tr>
-                    <tr><td>SARIMA</td><td>~6.860</td><td>~7.624</td><td>~10.726</td><td>~2.768</td></tr>
-                    <tr className="selected-row"><td><span className="model-dot" />Lasso (selected)</td><td>~5.970</td><td>~6.744</td><td>~9.819</td><td>~2.448</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div className="model-note">
-                <Icon name="check" />
-                <p><strong>{modelInfo?.evaluation_metrics_note || 'Documented evaluation metrics'}</strong><br />Lasso was the leading evaluated model under the documented chronological experiment setup. This does not imply universal superiority.</p>
-              </div>
-            </div>
-          </section>
 
-          <section id="data-quality" className="section-block">
-            <div className="panel">
-              <PanelHeader title="Data quality & source" subtitle="Coverage and freshness information from the live API" />
-              {availability && (
-                <div className="quality-layout">
-                  <div className="quality-status">
-                    <span className="quality-icon"><Icon name="database" size={22} /></span>
-                    <div><small>Source status</small><strong>Available</strong></div>
-                  </div>
-                  <div className="quality-grid">
-                    <div><small>Source</small><strong>{availability.data_source_identifier}</strong></div>
-                    <div><small>Metric</small><strong>{availability.metric_name} ({availability.unit})</strong></div>
-                    <div><small>Available range</small><strong>{availability.first_available_date} – {availability.last_available_date}</strong></div>
-                    <div><small>Observations</small><strong>{availability.total_observation_count}</strong></div>
-                    <div><small>Missing dates</small><strong>{availability.missing_calendar_dates_in_range.length}</strong></div>
-                    <div><small>Coverage</small><strong>{availability.missing_calendar_dates_in_range.length === 0 ? 'Complete' : 'Gaps recorded'}</strong></div>
-                  </div>
-                </div>
-              )}
-              {availability && availability.missing_calendar_dates_in_range.length > 0 && (
-                <p className="missing-list">Missing observations are not imputed: {availability.missing_calendar_dates_in_range.slice(0, 12).join(', ')}{availability.missing_calendar_dates_in_range.length > 12 ? ` … (+${availability.missing_calendar_dates_in_range.length - 12} more)` : ''}</p>
-              )}
-            </div>
-          </section>
 
           <footer className="footer-note">
             Telangana PowerIQ · Research prototype · TGSLDC state-level daily energy_met (MU) · One-day-ahead Lasso and monthly Seasonal Naive forecasts
