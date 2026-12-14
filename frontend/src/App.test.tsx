@@ -21,44 +21,27 @@ describe('App', () => {
 
   it('renders loading then content', async () => {
     (api.api.availability as any).mockResolvedValue({
-      metric_name: 'energy_met',
-      unit: 'MU',
-      first_available_date: '2020-01-01',
-      last_available_date: '2026-12-10',
-      total_observation_count: 2534,
-      distinct_observation_dates: 2534,
+      metric_name: 'energy_met', unit: 'MU',
+      first_available_date: '2020-01-01', last_available_date: '2026-12-10',
+      total_observation_count: 2534, distinct_observation_dates: 2534,
       missing_calendar_dates_in_range: ['2022-02-14'],
       data_source_identifier: 'tgslcc_psp',
     });
     (api.api.latestForecast as any).mockResolvedValue({
-      forecast_date: '2026-12-11',
-      forecast_origin_date: '2026-12-10',
-      predicted_energy_consumption_mu: 254.38,
-      unit: 'MU',
-      model_name: 'Lasso',
-      model_version_or_config: 'alpha=0.001',
-      forecast_horizon: '1 day',
-      data_availability_note: 'note',
+      forecast_date: '2026-12-11', forecast_origin_date: '2026-12-10',
+      predicted_energy_consumption_mu: 254.38, unit: 'MU', model_name: 'Lasso',
+      model_version_or_config: 'alpha=0.001', forecast_horizon: '1 day', data_availability_note: 'note',
     });
     (api.api.modelInfo as any).mockResolvedValue({
-      model_family: 'ML',
-      algorithm: 'Lasso',
-      selected_alpha: 0.001,
-      target_metric: 'energy_met',
-      target_unit: 'MU',
-      training_date_range: {},
-      feature_count: 27,
-      forecast_horizon: '1 day',
-      evaluation_metrics_note: 'see docs',
+      model_family: 'ML', algorithm: 'Lasso', selected_alpha: 0.001,
+      target_metric: 'energy_met', target_unit: 'MU', training_date_range: {},
+      feature_count: 27, forecast_horizon: '1 day', evaluation_metrics_note: 'see docs',
     });
     (api.api.daily as any).mockResolvedValue({
       observations: [{ date: '2026-12-10', energy_met: 250.0, unit: 'MU' }],
-      requested_start: '2026-09-12',
-      requested_end: '2026-12-10',
-      first_available_date: '2020-01-01',
-      last_available_date: '2026-12-10',
-      count: 1,
-      missing_dates_in_range: [],
+      requested_start: '2026-09-12', requested_end: '2026-12-10',
+      first_available_date: '2020-01-01', last_available_date: '2026-12-10',
+      count: 1, missing_dates_in_range: [],
     });
     (api.api.monthly as any).mockResolvedValue({ months: [], note: '' });
     (api.api.yearly as any).mockResolvedValue({ years: [], note: '' });
@@ -69,5 +52,19 @@ describe('App', () => {
       expect(screen.getByText('Telangana PowerIQ')).toBeInTheDocument();
     });
     expect(screen.getByText('Next-day forecasting')).toBeInTheDocument();
+  });
+
+  it('shows error state when API fails', async () => {
+    (api.api.availability as any).mockRejectedValue(new Error('Network down'));
+    (api.api.latestForecast as any).mockResolvedValue({});
+    (api.api.modelInfo as any).mockResolvedValue({});
+    (api.api.daily as any).mockResolvedValue({ observations: [], requested_start: '', requested_end: '', first_available_date: null, last_available_date: null, count: 0, missing_dates_in_range: [] });
+    (api.api.monthly as any).mockResolvedValue({ months: [], note: '' });
+    (api.api.yearly as any).mockResolvedValue({ years: [], note: '' });
+
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByText(/Error:/i)).toBeInTheDocument();
+    });
   });
 });
