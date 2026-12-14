@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from statsmodels.stats.diagnostic import acorr_ljungbox
+from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
 
 ROOT = Path(__file__).resolve().parents[1]
 STAT_DIR = ROOT / "reports" / "forecasting" / "statistical"
