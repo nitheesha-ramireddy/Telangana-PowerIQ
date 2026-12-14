@@ -1,0 +1,7 @@
+split,comparison,loss,n,mean_g,hac_lag,nw_var_mean,dm_stat,p_value,note
+validation,ARIMA_vs_naive,absolute_error,731,0.31674880804981415,6,0.009634161342288958,3.22706736738956,0.0012506601096540226,H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution.
+validation,SARIMA_vs_naive,absolute_error,731,0.4696103834912151,6,0.009189232752950737,4.898894254345485,9.637749309732158e-07,H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution.
+validation,SARIMA_vs_ARIMA,absolute_error,731,0.15286157544140094,6,0.004755193837630887,2.2167372478205416,0.02664105188399324,H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution.
+test,ARIMA_vs_naive,absolute_error,344,0.12748760714909818,5,0.024320062009464447,0.8174959896413164,0.4136450401714704,H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution.
+test,SARIMA_vs_naive,absolute_error,344,0.24548035512332936,5,0.018130836894688685,1.8230887763317951,0.06828994621448503,H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution.
+test,SARIMA_vs_ARIMA,absolute_error,344,0.11799274797423118,5,0.010164942388289194,1.17031522492632,0.2418741371858002,H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution.

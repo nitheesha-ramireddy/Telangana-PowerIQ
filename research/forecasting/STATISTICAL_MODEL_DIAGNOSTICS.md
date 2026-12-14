@@ -26,3 +26,6 @@ See `research/forecasting/PHASE_6_2_ROBUST_INFERENCE.md` for planned/defined met
 
 ### Phase 6.2 additions (OOS ACF/PACF)
 ACF/PACF plots for out-of-sample forecast errors (validation/test for naive, ARIMA(1,1,2), SARIMA(1,1,1)(1,0,0,7)) are in `reports/forecasting/statistical/diagnostics/acf_pacf_*.png`. In-sample SARIMA residual ACF/PACF (train+validation fit) not yet generated in this pass.
+
+### Phase 6.2 robust inference outputs
+`phase6_2_robust_inference.json`, `phase6_2_mbb_results.csv`, `phase6_2_hac_dm_results.csv` contain MBB (bl7/14/21, B=5000) and HAC-NW DM (abs loss) results for validation and test comparisons.
