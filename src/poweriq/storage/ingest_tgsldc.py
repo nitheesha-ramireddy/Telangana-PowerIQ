@@ -40,6 +40,10 @@ def ingest_tgsldc_range(
     from_date: str,
     to_date: str,
     raw_dir: str | Path = "data/raw/electricity/tgsldc",
+    *,
+    download_meta: dict[str, Any] | None = None,
+    parsed_rows: list[dict[str, Any]] | None = None,
+    validation: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     # Ensure data source
     ds = session.query(DataSource).filter_by(name="tgslcc_psp").first()
@@ -58,19 +62,24 @@ def ingest_tgsldc_range(
     session.flush()
 
     try:
-        meta = download_tgsldc_xlsx(from_date, to_date, raw_dir)
-        parsed = parse_tgsldc_xlsx(meta["path"])
-        validation = validate_tgsldc_rows(parsed.rows, requested_from=from_date, requested_to=to_date)
+        if download_meta is not None and parsed_rows is not None and validation is not None:
+            meta = download_meta
+            rows = parsed_rows
+            val = validation
+        else:
+            meta = download_tgsldc_xlsx(from_date, to_date, raw_dir)
+            parsed = parse_tgsldc_xlsx(meta["path"])
+            rows = parsed.rows
+            val = validate_tgsldc_rows(rows, requested_from=from_date, requested_to=to_date)
 
         accepted = 0
-        flagged = len(validation["issues"]) + len(validation["warnings"])
         from datetime import date as ddate
 
-        for row in parsed.rows:
+        for row in rows:
             obs_date = row["observation_date"]
             for src_key, metric_name, unit in METRIC_MAP:
-                val = row.get(src_key)
-                if val is None:
+                valcell = row.get(src_key)
+                if valcell is None:
                     continue
                 try:
                     obs_d = ddate.fromisoformat(obs_date)
@@ -95,9 +104,9 @@ def ingest_tgsldc_range(
                     geography_level="state",
                     district_id=None,
                     metric_name=metric_name,
-                    value=float(val),
+                    value=float(valcell),
                     unit=unit,
-                    raw_source_ref=meta["path"],
+                    raw_source_ref=meta.get("path"),
                     raw_file_checksum=meta.get("sha256_sha256"),
                 )
                 try:
@@ -109,17 +118,17 @@ def ingest_tgsldc_range(
                     session.rollback()  # rollback savepoint
                     continue
 
-        run.status = "success" if validation["passed"] else "partial"
+        run.status = "success" if val.get("passed") else "partial"
         run.finished_at = datetime.now(timezone.utc)
-        run.notes = json.dumps({"validation": validation, "download": {k: meta.get(k) for k in ["source_url", "retrieved_at_utc", "http_status", "sha256_sha256"]}})
+        run.notes = json.dumps({"validation": val, "download": {k: meta.get(k) for k in ["source_url", "retrieved_at_utc", "http_status", "sha256_sha256"]}})
         session.commit()
         return {
             "run_id": run.id,
             "status": run.status,
             "download": meta,
-            "parsed_rows": len(parsed.rows),
+            "parsed_rows": len(rows),
             "accepted_inserts_attempted": accepted,
-            "validation": validation,
+            "validation": val,
         }
     except Exception as e:
         session.rollback()
