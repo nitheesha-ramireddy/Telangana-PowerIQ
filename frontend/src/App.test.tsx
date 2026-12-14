@@ -78,10 +78,10 @@ describe('App', () => {
     await waitFor(() => {
       expect(screen.getByText('Telangana PowerIQ')).toBeInTheDocument();
     });
-    expect(screen.getByRole('heading', { name: 'Telangana Energy Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Telangana Energy Intelligence' })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Daily Analytics' }).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole('button', { name: 'Daily Analytics' })[0]);
-    expect(screen.getByRole('heading', { name: 'Daily Electricity Analytics' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Daily Energy Analytics' })).toBeInTheDocument();
   });
 
   it('shows error state when API fails', async () => {
