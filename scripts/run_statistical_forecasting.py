@@ -48,6 +48,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Phase 6 statistical forecasting")
     ap.add_argument("--reports-dir", default="reports/forecasting/statistical")
     ap.add_argument("--max-val-days", type=int, default=0, help="If >0, limit validation to first N target days (debug)")
+    ap.add_argument("--validation-only", action="store_true", help="Run only validation split (skip train/test)")
     args = ap.parse_args()
 
     out_dir = Path(args.reports_dir)
@@ -90,7 +91,8 @@ def main() -> int:
         ("SARIMA(1,1,1)(1,0,0,7)", (1, 1, 1), (1, 0, 0, 7)),
     ]
 
-    for split_name, (sstart, send) in DEFAULT_SPLITS.items():
+    splits_to_run = {"validation": DEFAULT_SPLITS["validation"]} if args.validation_only else DEFAULT_SPLITS
+    for split_name, (sstart, send) in splits_to_run.items():
         target_dates = list(daterange_inclusive(sstart, send))
         if args.max_val_days > 0 and split_name == "validation":
             target_dates = target_dates[: args.max_val_days]
@@ -142,7 +144,7 @@ def main() -> int:
         ("ETS(A,A,N)", "add", False, None, None, 10),
         ("ETS(A,Ad,N)", "add", True, None, None, 10),
     ]
-    for split_name, (sstart, send) in DEFAULT_SPLITS.items():
+    for split_name, (sstart, send) in splits_to_run.items():
         target_dates = list(daterange_inclusive(sstart, send))
         if args.max_val_days > 0 and split_name == "validation":
             target_dates = target_dates[: args.max_val_days]

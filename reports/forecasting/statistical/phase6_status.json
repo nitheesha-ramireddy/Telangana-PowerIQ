@@ -1,8 +1,18 @@
 {
-  "status": "partial_implementation",
-  "summary": "SARIMAX/ETS code and tests added; smoke run (max-val-days=2) produced outputs. Full rolling-origin runs not completed due to compute/runtime.",
+  "status": "validation_complete_test_not_run",
+  "validation_period": "2024-01-01_to_2025-12-31",
+  "configs_evaluated_validation": [
+    "ARIMA(1,1,1)",
+    "ARIMA(2,1,1)",
+    "ARIMA(1,1,2)",
+    "SARIMA(1,1,1)(1,0,0,7)",
+    "ETS(A,N,N)",
+    "ETS(A,A,N)",
+    "ETS(A,Ad,N)"
+  ],
   "artifacts": [
-    "phase6_results.json (smoke)",
-    "per-config CSVs from smoke run"
+    "phase6_results.json (validation-only)",
+    "sarimax_validation_*.csv",
+    "ets_validation_*.csv"
   ]
 }

@@ -1,56 +1,52 @@
-# Phase 6 — Statistical Forecasting (Implementation Notes)
+# Phase 6 — Statistical Forecasting (Validation Results)
 
-**Date:** 2026-12-14 (implementation in progress)  
+**Date:** 2026-12-14  
 **Repository:** `/home/nitheesha/Telangana-PowerIQ` (branch `feat/phase-3-2-historical-eda`)  
-**Status:** Code and tests implemented for Option B (ARIMA/SARIMA first, constrained ETS). A **limited smoke run** (validation limited to 2 calendar target dates) was executed to validate the pipeline; **full rolling-origin evaluation over all train/validation/test splits was not completed in this session** due to computational cost of refitting SARIMAX at every forecast origin for multiple configs.
+**Status:** **Validation experiment completed** for implemented SARIMAX and constrained ETS configs (validation-only). **Test (2026) was NOT run** in this step (per instructions).
 
-## 1. Objective
-Compare statistical approaches (SARIMAX-based ARIMA/SARIMA, and constrained ETS) against Phase 5 baselines for daily state-level `energy_met` (MU), one-day-ahead, with chronological splits unchanged. Primary benchmark: **naive** (`ŷ(t)=y(t-1)`).
+## 1. Data and integrity
+- `energy_met`, state-level (`geography_level='state'`, `district_id IS NULL`), MU, verified 2534 rows 2020-01-01–2026-12-10, no duplicate dates, no zeros/negatives in verified snapshot; global gaps **2022-02-14, 2022-07-23** absent (not imputed). No DB/schema changes.
 
-## 2. Data and integrity (verified)
-- Source: PostgreSQL `electricity_observations` via existing project config (read-only), `metric_name='energy_met'`, `geography_level='state'`, `district_id IS NULL`, MU. Verified in prior phases: 2534 rows, 2020-01-01–2026-12-10, no duplicate dates, no zeros/negatives in verified snapshot; global gaps **2022-02-14, 2022-07-23** absent (not imputed).
-- **No historical data modified. No imputation/filling.**
+## 2. Splits
+- Train 2020-01-01–2023-12-31, **Validation 2024-01-01–2025-12-31 (evaluated)**, Test 2026-01-01–2026-12-10 (**not evaluated**).
 
-## 3. Splits (unchanged)
-| Split | Window |
-|-------|--------|
-| Train | 2020-01-01–2023-12-31 |
-| Validation | 2024-01-01–2025-12-31 |
-| Test | 2026-01-01–2026-12-10 |
+## 3. Missing-date handling
+### SARIMAX (ARIMA/SARIMA via statsmodels SARIMAX)
+- Daily calendar `DatetimeIndex` series built from observed data; missing calendar dates set to **NaN** (no value imputation). Rolling-origin 1-step: fit on history up to `t-1`, forecast `t`. **Refit at every forecast origin** per config (expanding). Records `fit_ok`, warnings, eligibility.
 
-## 4. Missing-date handling
-### 4.1 ARIMA/SARIMA (SARIMAX)
-- Implemented in `src/poweriq/forecasting/statistical.py` (`build_calendar_series`, `rolling_origin_sarimax`).
-- A daily calendar `DatetimeIndex` is built for the evaluation range; observed values are placed on their dates; **missing calendar dates are set to `NaN`** (no value imputation). This represents missing observations as missing values on a regular calendar index for the state-space model input.
-- Rolling-origin, 1-step: for forecast date `t`, history is all calendar series values up to `t-1` (including NaN where gaps occurred historically in that span) and SARIMAX is fit on that history, forecasting step 1 to `t`.
-- **Refit strategy (documented):** refit SARIMAX at **each forecast origin** per configuration (expanding window). This is leakage-safe but computationally expensive on CPU.
-- Forecasts are recorded with fit success/failure and warnings; ineligible cases (insufficient non-NaN history, fit/forecast failure, non-finite prediction, missing actual for `t`) are marked with reasons.
+### ETS (constrained)
+- At each origin `t-1`, use **only the latest contiguous observed calendar segment ending at `t-1`**. No bridging across gaps, no interpolation. If origin missing or segment too short (<10 in runner) → unavailable. Configs: `ETS(A,N,N)`, `ETS(A,A,N)`, `ETS(A,Ad,N)`.
 
-### 4.2 ETS (constrained)
-- Implemented in `rolling_origin_ets` with `find_latest_contiguous_segment_ending_at`.
-- At each origin `t-1`, the model uses only the **latest contiguous run of observed calendar dates ending at `t-1`** (walk backward while dates exist in `obs`). **No bridging across missing calendar dates, no interpolation.**
-- If origin is not observed or segment length below minimum (runner uses 10), forecast is marked unavailable.
-- ETS configs (small set): `ETS(A,N,N)`, `ETS(A,A,N)`, `ETS(A,Ad,N)` (weekly Holt–Winters additive not enabled by default in this runner; documented as a constrained choice).
-
-## 5. Implemented configurations (code)
+## 4. Configurations run (validation-only)
 - SARIMAX: `ARIMA(1,1,1)`, `ARIMA(2,1,1)`, `ARIMA(1,1,2)`, `SARIMA(1,1,1)(1,0,0,7)` (seasonal period 7).
-- ETS: as above (additive error/trend variants, no seasonality in current constrained set beyond what was coded).
+- ETS: `ETS(A,N,N)`, `ETS(A,A,N)`, `ETS(A,Ad,N)`.
 
-## 6. Smoke test (executed)
-A pipeline smoke run was executed via `scripts/run_statistical_forecasting.py --max-val-days 2` (see `reports/forecasting/statistical/phase6_results.json` and per-config CSVs). Example validation (2 target dates) MAE values from that smoke: ARIMA(1,1,1) ~3.90 MU, ARIMA(2,1,1) ~4.12 MU, ARIMA(1,1,2) ~4.00 MU, SARIMA(1,1,1)(1,0,0,7) ~3.83 MU (n_eligible=2 in that limited slice). **These are not representative of full validation/test performance** and must not be used for model selection.
+## 5. Validation results (from `reports/forecasting/statistical/phase6_results.json`, validation-only run)
+Baselines (recomputed in same run, validation): naive MAE **7.3297 MU** (n_eligible 731), weekly seasonal 19.8037, annual 22.6361, MA7 13.0408.
+
+**SARIMAX (validation, n_target 731, n_eligible 731, fit failures 0):**
+- `ARIMA(1,1,1)`: elapsed **~169.1 s**, MAE **7.0257 MU**, RMSE/WAPE in JSON.
+- `ARIMA(2,1,1)`: elapsed **~295.2 s**, MAE **7.0333 MU**.
+- `ARIMA(1,1,2)`: elapsed **~379.1 s**, MAE **7.0129 MU**.
+- `SARIMA(1,1,1)(1,0,0,7)`: elapsed **~305.6 s**, MAE **6.8600 MU** (best among tested).
+
+**ETS (validation, n_target 731, n_eligible 731, fit failures 0):**
+- `ETS(A,N,N)`: elapsed **~6.0 s**, MAE **7.3297 MU** (effectively matches naive behavior in this run).
+- `ETS(A,A,N)`: elapsed **~49.8 s**, MAE **7.3209 MU**.
+- `ETS(A,Ad,N)`: elapsed **~58.9 s**, MAE **7.3299 MU**.
+
+(Full metrics including RMSE/WAPE/MAPE/sMAPE and per-forecast CSVs are in `reports/forecasting/statistical/phase6_results.json` and `sarimax_validation_*.csv`, `ets_validation_*.csv`.)
+
+## 6. Notes on runtime
+- SARIMAX used **refit-at-every-origin** (expanding). Wall times above are from a single validation-only run on the development machine (CPU); they are indicative, not benchmarks.
+- ETS is much faster under the constrained segment approach.
 
 ## 7. Limitations
-- Full rolling-origin evaluation over all splits was not completed in this session (runtime). Results in this document are therefore **incomplete** relative to the Phase 6 plan.
-- SARIMAX with NaN on a calendar grid is used as implemented; numerical/stability behavior and warning patterns require fuller runs and review.
-- ETS is intentionally restricted to contiguous segments (realistic but can yield many unavailable forecasts around gaps/short history).
-- No hyperparameter search beyond the small listed sets; no test set used for selection in design, but test metrics are not reported from a full run here.
+- **Test set not evaluated.** No test metrics or test-based selection performed.
+- SARIMAX-with-NaN calendar approach is implemented as tested in code paths; full residual-diagnostic deep dive not completed here.
+- ETS constrained to contiguous segments may underperform in other regimes; weekly ETS seasonality not enabled in this config set.
 
-## 8. Reproducibility artifacts (code/tests)
-- Code: `src/poweriq/forecasting/statistical.py`, `scripts/run_statistical_forecasting.py`
-- Tests: `tests/forecasting/test_statistical.py` (synthetic: calendar NaN, segment breaks, ETS origin-missing behavior, SARIMAX alignment smoke). Full suite: `PYTHONPATH=src .venv/bin/pytest -v` passed (32 passed, 1 skipped at last run).
-- Outputs (smoke): `reports/forecasting/statistical/phase6_results.json`, `phase6_status.json`, and per-split/per-config CSVs from the smoke run.
-
-## 9. Next steps to complete Phase 6 (recommended)
-1. Run `scripts/run_statistical_forecasting.py` for validation (and then test, after validation-only selection) in a long-running controlled job; consider a periodic-refit optimization only if documented and leakage-safe.
-2. Populate `STATISTICAL_MODEL_COMPARISON.md` and `STATISTICAL_MODEL_DIAGNOSTICS.md` from full outputs, including common-date comparisons vs naive from `reports/forecasting/baseline_forecasting_results.json` / recomputed baselines.
-3. Generate diagnostic plots (residuals/ACF where feasible) into `reports/forecasting/statistical/`.
+## 8. Artifacts
+- `reports/forecasting/statistical/phase6_results.json` (validation-only run snapshot)
+- `reports/forecasting/statistical/sarimax_validation_*.csv`, `ets_validation_*.csv`, baseline context in JSON
+- Code: `src/poweriq/forecasting/statistical.py`, `scripts/run_statistical_forecasting.py`; tests: `tests/forecasting/test_statistical.py`

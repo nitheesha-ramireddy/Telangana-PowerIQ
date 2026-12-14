@@ -30,415 +30,139 @@
     "Refit strategy: refit SARIMAX at each forecast origin for each config (computationally expensive; documented). ETS refit per origin on segment."
   ],
   "sarimax": {
-    "train": {
-      "ARIMA(1,1,1)": {
-        "elapsed_sec": 247.21159768104553,
-        "n_target_dates": 1461,
-        "n_eligible": 1449,
-        "n_fit_failures": 10,
-        "metrics": {
-          "MAE": {
-            "value": 6.536725504546377,
-            "n": 1449,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 9.35972523452751,
-            "n": 1449,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 3.246477416782968,
-            "n": 1449,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 3.417878580904017,
-            "n": 1449,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1449 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 3.39391316500687,
-            "n": 1449,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1449 evaluated pairs)"
-          }
-        },
-        "records_sample_unavailable_reasons": {}
-      },
-      "ARIMA(2,1,1)": {
-        "elapsed_sec": 437.24924993515015,
-        "n_target_dates": 1461,
-        "n_eligible": 1449,
-        "n_fit_failures": 10,
-        "metrics": {
-          "MAE": {
-            "value": 6.523707284155011,
-            "n": 1449,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 9.335510246594623,
-            "n": 1449,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 3.2400118923429595,
-            "n": 1449,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 3.407192020190089,
-            "n": 1449,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1449 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 3.380077194104634,
-            "n": 1449,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1449 evaluated pairs)"
-          }
-        },
-        "records_sample_unavailable_reasons": {}
-      },
-      "ARIMA(1,1,2)": {
-        "elapsed_sec": 591.0275037288666,
-        "n_target_dates": 1461,
-        "n_eligible": 1449,
-        "n_fit_failures": 10,
-        "metrics": {
-          "MAE": {
-            "value": 6.519013327297116,
-            "n": 1449,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 9.316841779419637,
-            "n": 1449,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 3.2376806295533695,
-            "n": 1449,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 3.404101379922568,
-            "n": 1449,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1449 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 3.3751748722476314,
-            "n": 1449,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1449 evaluated pairs)"
-          }
-        },
-        "records_sample_unavailable_reasons": {}
-      },
-      "SARIMA(1,1,1)(1,0,0,7)": {
-        "elapsed_sec": 440.2615783214569,
-        "n_target_dates": 1461,
-        "n_eligible": 1449,
-        "n_fit_failures": 10,
-        "metrics": {
-          "MAE": {
-            "value": 6.447827716989049,
-            "n": 1449,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 9.306063267311414,
-            "n": 1449,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 3.202326157944562,
-            "n": 1449,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 3.372013025982445,
-            "n": 1449,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1449 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 3.3507165202818805,
-            "n": 1449,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1449 evaluated pairs)"
-          }
-        },
-        "records_sample_unavailable_reasons": {}
-      }
-    },
     "validation": {
       "ARIMA(1,1,1)": {
-        "elapsed_sec": 0.6375420093536377,
-        "n_target_dates": 2,
-        "n_eligible": 2,
+        "elapsed_sec": 169.09135580062866,
+        "n_target_dates": 731,
+        "n_eligible": 731,
         "n_fit_failures": 0,
         "metrics": {
           "MAE": {
-            "value": 3.897408814379034,
-            "n": 2,
+            "value": 7.025737599650724,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 5.267763549283108,
-            "n": 2,
+            "value": 10.056271648868943,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 1.7331252857129034,
-            "n": 2,
+            "value": 2.9433065159780645,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 1.7073571773434097,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 3.057981063867333,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 1.7342169919966515,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
+            "value": 3.0394309520270046,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         },
         "records_sample_unavailable_reasons": {}
       },
       "ARIMA(2,1,1)": {
-        "elapsed_sec": 1.5141851902008057,
-        "n_target_dates": 2,
-        "n_eligible": 2,
+        "elapsed_sec": 295.2098219394684,
+        "n_target_dates": 731,
+        "n_eligible": 731,
         "n_fit_failures": 0,
         "metrics": {
           "MAE": {
-            "value": 4.116142683856609,
-            "n": 2,
+            "value": 7.033338035548871,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 5.541243952160442,
-            "n": 2,
+            "value": 9.956128046847388,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 1.8303932958417843,
-            "n": 2,
+            "value": 2.9464905820189595,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 1.8034235859615586,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 3.0616219116905836,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 1.8333122296034163,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
+            "value": 3.040668434273247,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         },
         "records_sample_unavailable_reasons": {}
       },
       "ARIMA(1,1,2)": {
-        "elapsed_sec": 1.599951982498169,
-        "n_target_dates": 2,
-        "n_eligible": 2,
+        "elapsed_sec": 379.11180686950684,
+        "n_target_dates": 731,
+        "n_eligible": 731,
         "n_fit_failures": 0,
         "metrics": {
           "MAE": {
-            "value": 3.9965499940948774,
-            "n": 2,
+            "value": 7.012905090718996,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 5.474508683512311,
-            "n": 2,
+            "value": 9.926125918499645,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 1.7772120350390224,
-            "n": 2,
+            "value": 2.9379305669592766,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 1.749993901077886,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 3.050718689870391,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 1.779158832199475,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
+            "value": 3.029153335635305,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         },
         "records_sample_unavailable_reasons": {}
       },
       "SARIMA(1,1,1)(1,0,0,7)": {
-        "elapsed_sec": 0.9506020545959473,
-        "n_target_dates": 2,
-        "n_eligible": 2,
+        "elapsed_sec": 305.58631443977356,
+        "n_target_dates": 731,
+        "n_eligible": 731,
         "n_fit_failures": 0,
         "metrics": {
           "MAE": {
-            "value": 3.8301663820667073,
-            "n": 2,
+            "value": 6.860043515277595,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 4.968203792285191,
-            "n": 2,
+            "value": 9.986471708298096,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 1.7032234803689599,
-            "n": 2,
+            "value": 2.873891956826482,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 1.6802588766732118,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 2.9834117420059996,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 1.703795997878079,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
-          }
-        },
-        "records_sample_unavailable_reasons": {}
-      }
-    },
-    "test": {
-      "ARIMA(1,1,1)": {
-        "elapsed_sec": 142.66458415985107,
-        "n_target_dates": 344,
-        "n_eligible": 344,
-        "n_fit_failures": 0,
-        "metrics": {
-          "MAE": {
-            "value": 7.820286096659291,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 10.886264896186209,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 2.8390198530369575,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 2.904571006413137,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 2.894437771664466,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
-          }
-        },
-        "records_sample_unavailable_reasons": {}
-      },
-      "ARIMA(2,1,1)": {
-        "elapsed_sec": 301.8780469894409,
-        "n_target_dates": 344,
-        "n_eligible": 344,
-        "n_fit_failures": 0,
-        "metrics": {
-          "MAE": {
-            "value": 7.722166132844315,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 10.781181971479409,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 2.8033990941789173,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 2.8676305840208918,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 2.855219682243933,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
-          }
-        },
-        "records_sample_unavailable_reasons": {}
-      },
-      "ARIMA(1,1,2)": {
-        "elapsed_sec": 304.5280182361603,
-        "n_target_dates": 344,
-        "n_eligible": 344,
-        "n_fit_failures": 0,
-        "metrics": {
-          "MAE": {
-            "value": 7.741884485874156,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 10.756726649761086,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 2.8105575018163087,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 2.8735696204371575,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 2.8615887065679977,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
-          }
-        },
-        "records_sample_unavailable_reasons": {}
-      },
-      "SARIMA(1,1,1)(1,0,0,7)": {
-        "elapsed_sec": 259.9642536640167,
-        "n_target_dates": 344,
-        "n_eligible": 344,
-        "n_fit_failures": 0,
-        "metrics": {
-          "MAE": {
-            "value": 7.623891737899926,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 10.726030333810101,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 2.76772227176554,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 2.8261158356972715,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 2.8152659315332884,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
+            "value": 2.9654501569671785,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         },
         "records_sample_unavailable_reasons": {}
@@ -446,673 +170,227 @@
     }
   },
   "ets": {
-    "train": {
-      "ETS(A,N,N)": {
-        "elapsed_sec": 13.298313856124878,
-        "n_target_dates": 1461,
-        "n_eligible": 1429,
-        "n_fit_failures": 30,
-        "metrics": {
-          "MAE": {
-            "value": 6.718157281247918,
-            "n": 1429,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 9.583063208556942,
-            "n": 1429,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 3.338965439491238,
-            "n": 1429,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 3.5253010546183314,
-            "n": 1429,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1429 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 3.491899222430912,
-            "n": 1429,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1429 evaluated pairs)"
-          }
-        }
-      },
-      "ETS(A,A,N)": {
-        "elapsed_sec": 89.15797877311707,
-        "n_target_dates": 1461,
-        "n_eligible": 1429,
-        "n_fit_failures": 30,
-        "metrics": {
-          "MAE": {
-            "value": 6.76334606383464,
-            "n": 1429,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 9.653304898574856,
-            "n": 1429,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 3.3614245420387325,
-            "n": 1429,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 3.5500257870918532,
-            "n": 1429,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1429 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 3.5164330755958497,
-            "n": 1429,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1429 evaluated pairs)"
-          }
-        }
-      },
-      "ETS(A,Ad,N)": {
-        "elapsed_sec": 106.47710156440735,
-        "n_target_dates": 1461,
-        "n_eligible": 1429,
-        "n_fit_failures": 30,
-        "metrics": {
-          "MAE": {
-            "value": 6.758004655871842,
-            "n": 1429,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 9.657257262155053,
-            "n": 1429,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 3.3587698294681014,
-            "n": 1429,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 3.5457926521945033,
-            "n": 1429,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1429 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 3.512115481365658,
-            "n": 1429,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1429 evaluated pairs)"
-          }
-        }
-      }
-    },
     "validation": {
       "ETS(A,N,N)": {
-        "elapsed_sec": 0.02898097038269043,
-        "n_target_dates": 2,
-        "n_eligible": 2,
+        "elapsed_sec": 5.9797892570495605,
+        "n_target_dates": 731,
+        "n_eligible": 731,
         "n_fit_failures": 0,
         "metrics": {
           "MAE": {
-            "value": 4.446500032275907,
-            "n": 2,
+            "value": 7.329653928768393,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 5.387779548508362,
-            "n": 2,
+            "value": 10.492079377380492,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 1.977298765895168,
-            "n": 2,
+            "value": 3.0706268007334527,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 1.9553123996639792,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 3.190630406734653,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 1.9815802234107998,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
+            "value": 3.16230618667172,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         }
       },
       "ETS(A,A,N)": {
-        "elapsed_sec": 0.1555042266845703,
-        "n_target_dates": 2,
-        "n_eligible": 2,
+        "elapsed_sec": 49.78592109680176,
+        "n_target_dates": 731,
+        "n_eligible": 731,
         "n_fit_failures": 0,
         "metrics": {
           "MAE": {
-            "value": 4.447916516393079,
-            "n": 2,
+            "value": 7.320935779834345,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 5.34104311987823,
-            "n": 2,
+            "value": 10.498175335095373,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 1.9779286573325827,
-            "n": 2,
+            "value": 3.0669744889012933,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 1.9565770731217595,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 3.1880502968075968,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 1.9821013480188983,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
+            "value": 3.1588755289197676,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         }
       },
       "ETS(A,Ad,N)": {
-        "elapsed_sec": 0.16978788375854492,
-        "n_target_dates": 2,
-        "n_eligible": 2,
+        "elapsed_sec": 58.91083908081055,
+        "n_target_dates": 731,
+        "n_eligible": 731,
         "n_fit_failures": 0,
         "metrics": {
           "MAE": {
-            "value": 4.446500032275907,
-            "n": 2,
+            "value": 7.32985274191076,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 5.387779548508362,
-            "n": 2,
+            "value": 10.492183456725781,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 1.977298765895168,
-            "n": 2,
+            "value": 3.070710089926807,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 1.9553123996639792,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 3.19069752005427,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 1.9815802234107998,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
-          }
-        }
-      }
-    },
-    "test": {
-      "ETS(A,N,N)": {
-        "elapsed_sec": 5.103103399276733,
-        "n_target_dates": 344,
-        "n_eligible": 344,
-        "n_fit_failures": 0,
-        "metrics": {
-          "MAE": {
-            "value": 7.869372104804224,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 10.794878699411003,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 2.8568396808421483,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 2.926648706669466,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 2.909820236678768,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
-          }
-        }
-      },
-      "ETS(A,A,N)": {
-        "elapsed_sec": 50.10968017578125,
-        "n_target_dates": 344,
-        "n_eligible": 344,
-        "n_fit_failures": 0,
-        "metrics": {
-          "MAE": {
-            "value": 7.867228026346201,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 10.798738393008826,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 2.856061310174687,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 2.9262672863136263,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 2.9087412013665754,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
-          }
-        }
-      },
-      "ETS(A,Ad,N)": {
-        "elapsed_sec": 53.85560154914856,
-        "n_target_dates": 344,
-        "n_eligible": 344,
-        "n_fit_failures": 0,
-        "metrics": {
-          "MAE": {
-            "value": 7.869372104804224,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 10.794878699411003,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 2.8568396808421483,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 2.926648706669466,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 2.909820236678768,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
+            "value": 3.1623720726983384,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         }
       }
     }
   },
   "baselines": {
-    "train": {
-      "naive": {
-        "n_eligible": 1456,
-        "metrics": {
-          "MAE": {
-            "value": 6.698024725274726,
-            "n": 1456,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 9.541590507605909,
-            "n": 1456,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 3.3272340390717705,
-            "n": 1456,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 3.510737914221679,
-            "n": 1456,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1456 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 3.4787518002640234,
-            "n": 1456,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1456 evaluated pairs)"
-          }
-        }
-      },
-      "seasonal_naive_weekly": {
-        "n_eligible": 1450,
-        "metrics": {
-          "MAE": {
-            "value": 18.25966551724138,
-            "n": 1450,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 25.689078299635966,
-            "n": 1450,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 9.06957742599643,
-            "n": 1450,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 9.544382481249109,
-            "n": 1450,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1450 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 9.324010039175871,
-            "n": 1450,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1450 evaluated pairs)"
-          }
-        }
-      },
-      "seasonal_naive_annual_365": {
-        "n_eligible": 1092,
-        "metrics": {
-          "MAE": {
-            "value": 30.324849816849813,
-            "n": 1092,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 38.79933751917344,
-            "n": 1092,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 14.514077542416034,
-            "n": 1092,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 14.383178809836878,
-            "n": 1092,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1092 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 15.310936259623563,
-            "n": 1092,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1092 evaluated pairs)"
-          }
-        }
-      },
-      "moving_average_7_trailing": {
-        "n_eligible": 1438,
-        "metrics": {
-          "MAE": {
-            "value": 11.96615865289092,
-            "n": 1438,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 17.0178667044568,
-            "n": 1438,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 5.944343988544752,
-            "n": 1438,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 6.27119236952159,
-            "n": 1438,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 1438 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 6.135505394242915,
-            "n": 1438,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 1438 evaluated pairs)"
-          }
-        }
-      }
-    },
     "validation": {
       "naive": {
-        "n_eligible": 2,
+        "n_eligible": 731,
         "metrics": {
           "MAE": {
-            "value": 4.4465,
-            "n": 2,
+            "value": 7.32965389876881,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 5.387779551911903,
-            "n": 2,
+            "value": 10.492079338175884,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 1.9772987515425067,
-            "n": 2,
+            "value": 3.0706267881656664,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 1.955312384913324,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 3.1906303938377785,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 1.9815802089359118,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
+            "value": 3.1623061744986667,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         }
       },
       "seasonal_naive_weekly": {
-        "n_eligible": 2,
+        "n_eligible": 731,
         "metrics": {
           "MAE": {
-            "value": 2.3595000000000113,
-            "n": 2,
+            "value": 19.80373461012312,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 2.824446228909313,
-            "n": 2,
+            "value": 27.839136825080022,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 1.049237918422257,
-            "n": 2,
+            "value": 8.296418744926287,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 1.0380300808284095,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 8.53156356685167,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 1.0457466475420476,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
+            "value": 8.387524324651686,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         }
       },
       "seasonal_naive_annual_365": {
-        "n_eligible": 2,
+        "n_eligible": 731,
         "metrics": {
           "MAE": {
-            "value": 0.8614999999999924,
-            "n": 2,
+            "value": 22.636117647058825,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 0.9023715975140111,
-            "n": 2,
+            "value": 29.92838083708191,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 0.3830974641749363,
-            "n": 2,
+            "value": 9.482994720774437,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 0.3851924008178466,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 9.64792643235942,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 0.3843732727850079,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
+            "value": 9.736431532895436,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         }
       },
       "moving_average_7_trailing": {
-        "n_eligible": 2,
+        "n_eligible": 731,
         "metrics": {
           "MAE": {
-            "value": 3.68685714285715,
-            "n": 2,
+            "value": 13.040840726988469,
+            "n": 731,
             "note": "mean absolute error (same units as target)"
           },
           "RMSE": {
-            "value": 3.8315874793934843,
-            "n": 2,
+            "value": 18.5581798047665,
+            "n": 731,
             "note": "root mean squared error (same units as target)"
           },
           "WAPE": {
-            "value": 1.6394957889771764,
-            "n": 2,
+            "value": 5.463225880722538,
+            "n": 731,
             "note": "100% * sum|e| / sum|actual|"
           },
           "MAPE": {
-            "value": 1.6476766922670525,
-            "n": 2,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 2 evaluated pairs)"
+            "value": 5.626464065708891,
+            "n": 731,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 731 evaluated pairs)"
           },
           "sMAPE": {
-            "value": 1.6397220089004265,
-            "n": 2,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 2 evaluated pairs)"
-          }
-        }
-      }
-    },
-    "test": {
-      "naive": {
-        "n_eligible": 344,
-        "metrics": {
-          "MAE": {
-            "value": 7.869372093023254,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 10.794878693696742,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 2.856839676565271,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 2.926648702139376,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 2.9098202324584714,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
-          }
-        }
-      },
-      "seasonal_naive_weekly": {
-        "n_eligible": 344,
-        "metrics": {
-          "MAE": {
-            "value": 16.51393313953488,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 22.094713340433504,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 5.995098319343118,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 6.008376475244585,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 5.9910699553970685,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
-          }
-        }
-      },
-      "seasonal_naive_annual_365": {
-        "n_eligible": 344,
-        "metrics": {
-          "MAE": {
-            "value": 39.059999999999995,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 50.49382134634867,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 14.180058643506023,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 14.018582742274447,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 15.751478680863064,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
-          }
-        }
-      },
-      "moving_average_7_trailing": {
-        "n_eligible": 344,
-        "metrics": {
-          "MAE": {
-            "value": 11.379823089700995,
-            "n": 344,
-            "note": "mean absolute error (same units as target)"
-          },
-          "RMSE": {
-            "value": 15.385643902548798,
-            "n": 344,
-            "note": "root mean squared error (same units as target)"
-          },
-          "WAPE": {
-            "value": 4.131248304267384,
-            "n": 344,
-            "note": "100% * sum|e| / sum|actual|"
-          },
-          "MAPE": {
-            "value": 4.177097443566239,
-            "n": 344,
-            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
-          },
-          "sMAPE": {
-            "value": 4.145000035081444,
-            "n": 344,
-            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
+            "value": 5.531913932029823,
+            "n": 731,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 731 evaluated pairs)"
           }
         }
       }
