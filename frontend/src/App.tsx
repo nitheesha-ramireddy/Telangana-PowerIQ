@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
-  Bar, BarChart, CartesianGrid, Cell, Line, LineChart,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import {
@@ -176,7 +176,7 @@ export default function App() {
   const comparisonYear = selectedYear || (years.length ? years[years.length - 1] : '');
   const monthlyChartData = useMemo(() => monthly?.months.filter(m => !comparisonYear || m.month.startsWith(comparisonYear)) ?? [], [monthly, comparisonYear]);
   const partialMonth = monthlyForecast?.partial_current_month_info as { observed_days?: number; expected_days?: number; note?: string } | undefined;
-  const pageTitle = activeView === 'overview' ? 'Overview' : activeView === 'daily' ? 'Daily Electricity Analytics' : activeView === 'monthly' ? 'Monthly & Yearly Analytics' : 'Forecasting';
+  const pageTitle = activeView === 'overview' ? 'Overview' : activeView === 'daily' ? 'Daily Energy Analytics' : activeView === 'monthly' ? 'Monthly & Yearly Analytics' : 'Forecasting';
 
   function navigate(view: View) {
     setActiveView(view);
@@ -204,7 +204,7 @@ export default function App() {
         <div className="brand">
           <span className="sr-only">Telangana PowerIQ</span>
           <div className="brand-mark"><Icon name="bolt" size={20} /></div>
-          <div className="brand-copy"><strong>Telangana <span>PowerIQ</span></strong><small>Electricity Intelligence Platform</small></div>
+          <div className="brand-copy"><strong><span>Power</span>IQ</strong><small>Telangana Energy Intelligence</small></div>
           <button className="collapse-button" onClick={() => setCollapsed(v => !v)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}><Icon name="chevron" /></button>
           <button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><Icon name="close" /></button>
         </div>
@@ -238,7 +238,7 @@ export default function App() {
 
           {activeView === 'overview' && (
             <>
-              <PageHeading title="Telangana Energy Overview" subtitle="Explore historical electricity consumption and understand upcoming energy demand through data-driven forecasting." />
+              <PageHeading title="Telangana Energy Intelligence" subtitle="Explore electricity consumption patterns, monitor historical energy trends, and forecast upcoming consumption." />
               <div className="kpi-grid">
                 <KpiCard label="Latest Daily Consumption" value={latestActual ? formatNum(latestActual.energy_met) : '—'} unit="MU" meta={latestActual ? `Observed ${latestActual.date}` : 'Unavailable'} icon="bolt" />
                 <KpiCard label="Next-Day Forecast" value={latestForecast ? formatNum(latestForecast.predicted_energy_consumption_mu) : '—'} unit="MU" meta={latestForecast ? `Target ${latestForecast.forecast_date}` : 'Unavailable'} icon="forecast" accent />
@@ -247,17 +247,33 @@ export default function App() {
               </div>
 
               <section className="panel overview-trend">
-                <div className="panel-heading"><div><h2>Electricity Consumption Trend</h2><p>Actual observed daily consumption</p></div><span className="legend"><i />Actual consumption</span></div>
+                <div className="panel-heading overview-chart-heading">
+                  <div><h2>Electricity Consumption Trend</h2><p>Actual observed daily consumption</p></div>
+                  <div className="overview-chart-tools">
+                    <span className="legend"><i />Actual consumption</span>
+                    <div className="date-controls compact">
+                      <label>From<input type="date" value={dailyStart} onChange={e => setDailyStart(e.target.value)} /></label>
+                      <label>To<input type="date" value={dailyEnd} onChange={e => setDailyEnd(e.target.value)} /></label>
+                      <button className="button primary" onClick={reloadDaily} disabled={dailyLoading}>{dailyLoading ? 'Loading…' : 'Apply'}</button>
+                    </div>
+                  </div>
+                </div>
                 {dailyChartData.length ? (
                   <div className="chart-container overview-chart">
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={dailyChartData} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5ebe8" />
-                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#718096' }} tickLine={false} axisLine={false} minTickGap={42} />
-                        <YAxis tick={{ fontSize: 11, fill: '#718096' }} tickLine={false} axisLine={false} unit=" MU" />
-                        <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#9bb8b1', strokeDasharray: '4 4' }} />
-                        <Line type="monotone" dataKey="energy_met" stroke="#0d9488" strokeWidth={2.4} dot={false} activeDot={{ r: 4, fill: '#0d9488', stroke: '#fff', strokeWidth: 2 }} connectNulls={false} />
-                      </LineChart>
+                      <AreaChart data={dailyChartData} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="actualArea" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#10b981" stopOpacity={0.28} />
+                            <stop offset="100%" stopColor="#10b981" stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#233747" />
+                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#91a4b7' }} tickLine={false} axisLine={false} minTickGap={42} />
+                        <YAxis tick={{ fontSize: 11, fill: '#91a4b7' }} tickLine={false} axisLine={false} unit=" MU" />
+                        <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#22d3ee', strokeDasharray: '4 4' }} />
+                        <Area type="monotone" dataKey="energy_met" stroke="#10b981" strokeWidth={2.4} fill="url(#actualArea)" dot={false} activeDot={{ r: 4, fill: '#10b981', stroke: '#101d2a', strokeWidth: 2 }} connectNulls={false} />
+                      </AreaChart>
                     </ResponsiveContainer>
                   </div>
                 ) : <div className="empty-state">No consumption observations available.</div>}
@@ -279,14 +295,14 @@ export default function App() {
 
           {activeView === 'daily' && (
             <>
-              <PageHeading title="Daily Electricity Analytics" subtitle="Analyze state-level electricity consumption across a selected date range." />
+              <PageHeading title="Daily Energy Analytics" subtitle="Explore Telangana's daily electricity consumption over time." />
               <section className="panel">
                 <div className="panel-heading daily-heading">
                   <div><h2>Daily Consumption</h2><p>Observed electricity consumption in MU</p></div>
                   <div className="date-controls"><label>From<input type="date" value={dailyStart} onChange={e => setDailyStart(e.target.value)} /></label><label>To<input type="date" value={dailyEnd} onChange={e => setDailyEnd(e.target.value)} /></label><button className="button primary" onClick={reloadDaily} disabled={dailyLoading}>{dailyLoading ? 'Loading…' : 'Apply'}</button></div>
                 </div>
                 {dailyLoading ? <div className="chart-skeleton" /> : dailyChartData.length ? (
-                  <div className="chart-container daily-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={dailyChartData} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5ebe8" /><XAxis dataKey="date" tick={{ fontSize: 11, fill: '#718096' }} tickLine={false} axisLine={false} minTickGap={38} /><YAxis tick={{ fontSize: 11, fill: '#718096' }} tickLine={false} axisLine={false} unit=" MU" /><Tooltip content={<ChartTooltip />} cursor={{ stroke: '#9bb8b1', strokeDasharray: '4 4' }} /><Line type="monotone" dataKey="energy_met" stroke="#0d9488" strokeWidth={2.3} dot={false} activeDot={{ r: 4, fill: '#0d9488', stroke: '#fff', strokeWidth: 2 }} connectNulls={false} /></LineChart></ResponsiveContainer></div>
+                  <div className="chart-container daily-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={dailyChartData} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#233747" /><XAxis dataKey="date" tick={{ fontSize: 11, fill: '#91a4b7' }} tickLine={false} axisLine={false} minTickGap={38} /><YAxis tick={{ fontSize: 11, fill: '#91a4b7' }} tickLine={false} axisLine={false} unit=" MU" /><Tooltip content={<ChartTooltip />} cursor={{ stroke: '#22d3ee', strokeDasharray: '4 4' }} /><Line type="monotone" dataKey="energy_met" stroke="#10b981" strokeWidth={2.3} dot={false} activeDot={{ r: 4, fill: '#10b981', stroke: '#101d2a', strokeWidth: 2 }} connectNulls={false} /></LineChart></ResponsiveContainer></div>
                 ) : <div className="empty-state">No observations in the selected range.</div>}
                 {daily?.missing_dates_in_range.length ? <p className="context-note">Missing dates in this range are not shown or imputed: {daily.missing_dates_in_range.slice(0, 8).join(', ')}{daily.missing_dates_in_range.length > 8 ? ` and ${daily.missing_dates_in_range.length - 8} more` : ''}</p> : null}
                 {dailyStats && <div className="stats-grid"><div><span>Average</span><strong>{formatNum(dailyStats.average)} <small>MU</small></strong></div><div><span>Maximum</span><strong>{formatNum(dailyStats.maximum)} <small>MU</small></strong></div><div><span>Minimum</span><strong>{formatNum(dailyStats.minimum)} <small>MU</small></strong></div><div><span>Observations</span><strong>{dailyStats.count}</strong></div></div>}
@@ -300,13 +316,25 @@ export default function App() {
               <section className="panel">
                 <div className="panel-heading daily-heading"><div><h2>Monthly Consumption</h2><p>Complete and partial month totals in MU</p></div>{years.length > 0 && <label className="year-select">Year<select value={comparisonYear} onChange={e => setSelectedYear(e.target.value)}>{years.map(year => <option key={year} value={year}>{year}</option>)}</select></label>}</div>
                 {monthlyChartData.length ? (
-                  <div className="chart-container monthly-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={monthlyChartData} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5ebe8" /><XAxis dataKey="month" tickFormatter={value => value.slice(5)} tick={{ fontSize: 11, fill: '#718096' }} tickLine={false} axisLine={false} /><YAxis tick={{ fontSize: 11, fill: '#718096' }} tickLine={false} axisLine={false} unit=" MU" /><Tooltip content={<ChartTooltip />} cursor={{ fill: '#f3f6f5' }} /><Bar dataKey="total_energy_met" radius={[4, 4, 0, 0]}>{monthlyChartData.map(month => <Cell key={month.month} fill={month.is_complete ? '#4f7e9b' : '#a4b8c5'} />)}</Bar></BarChart></ResponsiveContainer></div>
+                  <div className="chart-container monthly-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={monthlyChartData} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#233747" /><XAxis dataKey="month" tickFormatter={value => value.slice(5)} tick={{ fontSize: 11, fill: '#91a4b7' }} tickLine={false} axisLine={false} /><YAxis tick={{ fontSize: 11, fill: '#91a4b7' }} tickLine={false} axisLine={false} unit=" MU" /><Tooltip content={<ChartTooltip />} cursor={{ fill: '#142433' }} /><Bar dataKey="total_energy_met" radius={[4, 4, 0, 0]}>{monthlyChartData.map(month => <Cell key={month.month} fill={month.is_complete ? '#10b981' : '#22d3ee'} />)}</Bar></BarChart></ResponsiveContainer></div>
                 ) : <div className="empty-state">No monthly data available.</div>}
                 {monthlyChartData.some(month => !month.is_complete) && <p className="context-note"><i className="partial-key" /> Lighter bars indicate incomplete months based on available daily observations.</p>}
               </section>
               <section className="panel yearly-panel">
                 <div className="panel-heading"><div><h2>Yearly Consumption</h2><p>Annual totals from available daily observations</p></div></div>
-                {yearly?.years.length ? <div className="chart-container monthly-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={yearly.years} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5ebe8" /><XAxis dataKey="year" tick={{ fontSize: 11, fill: '#718096' }} tickLine={false} axisLine={false} /><YAxis tick={{ fontSize: 11, fill: '#718096' }} tickLine={false} axisLine={false} unit=" MU" /><Tooltip content={<ChartTooltip />} cursor={{ fill: '#f3f6f5' }} /><Bar dataKey="total_energy_met" fill="#0d9488" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div> : <div className="empty-state">No yearly data available.</div>}
+                {yearly?.years.length ? (
+                  <div className="chart-container monthly-chart">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={yearly.years} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#233747" />
+                        <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#91a4b7' }} tickLine={false} axisLine={false} />
+                        <YAxis tick={{ fontSize: 11, fill: '#91a4b7' }} tickLine={false} axisLine={false} unit=" MU" />
+                        <Tooltip content={<ChartTooltip />} cursor={{ fill: '#142433' }} />
+                        <Bar dataKey="total_energy_met" fill="#10b981" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : <div className="empty-state">No yearly data available.</div>}
               </section>
             </>
           )}
