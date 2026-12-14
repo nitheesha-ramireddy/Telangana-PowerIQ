@@ -48,6 +48,11 @@ Ingest into PostgreSQL (downloads/parses/validates/persists, idempotent):
 ```bash
 PYTHONPATH=src python scripts/run_ingestion.py tgsldc --from 2026-12-01 --to 2026-12-05
 ```
+**Demo-ready refresh (Phase 11.2):** use `scripts/refresh_tgsldc_data.py` for a guided refresh (defaults to latest `energy_met` + 1 day through today in Asia/Kolkata, prints summary, supports `--dry-run`). See `research/forecasting/PHASE_11_2_LIVE_DATA_REFRESH.md`.
+```bash
+PYTHONPATH=src python scripts/refresh_tgsldc_data.py --from 2026-12-15 --to 2026-12-20
+PYTHONPATH=src python scripts/refresh_tgsldc_data.py --dry-run
+```
 Raw XLSX files are stored under `data/raw/electricity/tgsldc/` (gitignored). Reports under `data/reports/`.
 
 ## Open-Meteo (weather, model/reanalysis-derived)
@@ -66,7 +71,7 @@ PYTHONPATH=src pytest -v
 ## Known limitations
 - No public district-wise hourly electricity demand datasets identified; do not fabricate or derive district hourly electricity from state totals.
 - TGSLDC public export is daily/state-level; historical depth/continuity must be verified per range (see `research/TGSLDC_HISTORICAL_COVERAGE_REPORT.md`).
-- DB models, migrations, ingestion helpers, and CLI exist; PostgreSQL integration tests run against a dedicated `TEST_DATABASE_URL`. Development DB end-to-end persistence may be blocked by local auth/config (do not substitute SQLite). See `research/PHASE_2_IMPLEMENTATION_REPORT.md`.
+- Forecasts are one-day-ahead estimates from a committed Lasso pipeline; target date is `latest actual observation date + 1 day`. See `research/forecasting/PHASE_11_2_LIVE_DATA_REFRESH.md`.
 
-## Do not do (Phase 2 boundary)
-No ML training, no forecasting APIs, no frontend dashboards in Phase 2. Wait for review/approval before Phase 3.
+## Notes
+Forecasting API and React dashboard exist for research/demo use. Do not treat forecasts as real-time operations or replace the documented model without following project evaluation workflow.

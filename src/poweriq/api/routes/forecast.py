@@ -21,14 +21,18 @@ class HealthResponse(BaseModel):
 
 
 class LatestForecastResponse(BaseModel):
-    forecast_date: str
+    latest_actual_observation_date: str
     forecast_origin_date: str
+    forecast_date: str
+    forecast_generated_at_ist: str
     predicted_energy_consumption_mu: float
     unit: str
     model_name: str
     model_version_or_config: str
     forecast_horizon: str
     data_availability_note: str
+    data_freshness_status: str
+    data_freshness_detail: str
 
 
 class ModelInfoResponse(BaseModel):
@@ -63,14 +67,18 @@ def latest_forecast():
     except Exception as e:
         raise HTTPException(status_code=500, detail="Internal forecast error") from e
     return LatestForecastResponse(
-        forecast_date=res.forecast_date.isoformat(),
+        latest_actual_observation_date=res.latest_actual_observation_date.isoformat(),
         forecast_origin_date=res.forecast_origin_date.isoformat(),
+        forecast_date=res.forecast_date.isoformat(),
+        forecast_generated_at_ist=res.forecast_generated_at_ist,
         predicted_energy_consumption_mu=res.predicted_value_mu,
         unit=res.unit,
         model_name=res.model_name,
         model_version_or_config=res.model_version_or_config,
         forecast_horizon=res.forecast_horizon,
         data_availability_note=res.data_availability_note,
+        data_freshness_status=res.data_freshness_status,
+        data_freshness_detail=res.data_freshness_detail,
     )
 
 
