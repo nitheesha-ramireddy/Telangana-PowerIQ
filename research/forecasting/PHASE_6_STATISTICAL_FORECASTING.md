@@ -50,3 +50,11 @@ Baselines (recomputed in same run, validation): naive MAE **7.3297 MU** (n_eligi
 - `reports/forecasting/statistical/phase6_results.json` (validation-only run snapshot)
 - `reports/forecasting/statistical/sarimax_validation_*.csv`, `ets_validation_*.csv`, baseline context in JSON
 - Code: `src/poweriq/forecasting/statistical.py`, `scripts/run_statistical_forecasting.py`; tests: `tests/forecasting/test_statistical.py`
+## 9. Test results (final, 2026-01-01–2026-12-10) — executed after validation selection
+- Configs evaluated: `SARIMA(1,1,1)(1,0,0,7)`, `ARIMA(1,1,2)` (plus naive baseline recomputed in same run). No other configs, no tuning on test.
+- All had **n_eligible 344**, **fit_failures 0** (rolling-origin SARIMAX, refit each origin, calendar NaN for gaps, no imputation).
+- From `reports/forecasting/statistical/phase6_test_results.json` / `test_model_comparison.csv`:
+  - naive: MAE **7.869 MU**, RMSE **12.141 MU**, WAPE **3.424%**
+  - ARIMA(1,1,2): MAE **7.742 MU**, RMSE **10.757 MU**, WAPE **2.811%**
+  - SARIMA(1,1,1)(1,0,0,7): MAE **7.624 MU**, RMSE **10.726 MU**, WAPE **2.768%**
+- Artifacts: `sarimax_test_ARIMA1_1_2.csv`, `sarimax_test_SARIMA1_1_11_0_0_7.csv`, `sarimax_test_selected.csv`, `phase6_test_results.json`, `test_model_comparison.csv`, `test_actual_vs_predicted*.png`, `test_residuals*.png`.

@@ -1,0 +1,229 @@
+{
+  "dataset_verification": {
+    "count": 2534,
+    "min_date": "2020-01-01",
+    "max_date": "2026-12-10",
+    "unit": "MU",
+    "duplicate_dates": 0,
+    "known_global_gaps_present_check": {
+      "2022-02-14": false,
+      "2022-07-23": false
+    }
+  },
+  "splits": {
+    "train": [
+      "2020-01-01",
+      "2023-12-31"
+    ],
+    "validation": [
+      "2024-01-01",
+      "2025-12-31"
+    ],
+    "test": [
+      "2026-01-01",
+      "2026-12-10"
+    ]
+  },
+  "notes": [
+    "ARIMA/SARIMA: SARIMAX on daily calendar index with NaN for missing calendar dates (2022-02-14, 2022-07-23). No value imputation.",
+    "ETS: constrained to latest contiguous observed calendar segment ending at origin; no gaps bridged.",
+    "Refit strategy: refit SARIMAX at each forecast origin for each config (computationally expensive; documented). ETS refit per origin on segment."
+  ],
+  "sarimax": {
+    "test": {
+      "ARIMA(1,1,2)": {
+        "elapsed_sec": 222.12621331214905,
+        "n_target_dates": 344,
+        "n_eligible": 344,
+        "n_fit_failures": 0,
+        "metrics": {
+          "MAE": {
+            "value": 7.741884485874156,
+            "n": 344,
+            "note": "mean absolute error (same units as target)"
+          },
+          "RMSE": {
+            "value": 10.756726649761086,
+            "n": 344,
+            "note": "root mean squared error (same units as target)"
+          },
+          "WAPE": {
+            "value": 2.8105575018163087,
+            "n": 344,
+            "note": "100% * sum|e| / sum|actual|"
+          },
+          "MAPE": {
+            "value": 2.8735696204371575,
+            "n": 344,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
+          },
+          "sMAPE": {
+            "value": 2.8615887065679977,
+            "n": 344,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
+          }
+        },
+        "records_sample_unavailable_reasons": {}
+      },
+      "SARIMA(1,1,1)(1,0,0,7)": {
+        "elapsed_sec": 191.8188977241516,
+        "n_target_dates": 344,
+        "n_eligible": 344,
+        "n_fit_failures": 0,
+        "metrics": {
+          "MAE": {
+            "value": 7.623891737899926,
+            "n": 344,
+            "note": "mean absolute error (same units as target)"
+          },
+          "RMSE": {
+            "value": 10.726030333810101,
+            "n": 344,
+            "note": "root mean squared error (same units as target)"
+          },
+          "WAPE": {
+            "value": 2.76772227176554,
+            "n": 344,
+            "note": "100% * sum|e| / sum|actual|"
+          },
+          "MAPE": {
+            "value": 2.8261158356972715,
+            "n": 344,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
+          },
+          "sMAPE": {
+            "value": 2.8152659315332884,
+            "n": 344,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
+          }
+        },
+        "records_sample_unavailable_reasons": {}
+      }
+    }
+  },
+  "ets": {},
+  "baselines": {
+    "test": {
+      "naive": {
+        "n_eligible": 344,
+        "metrics": {
+          "MAE": {
+            "value": 7.869372093023254,
+            "n": 344,
+            "note": "mean absolute error (same units as target)"
+          },
+          "RMSE": {
+            "value": 10.794878693696742,
+            "n": 344,
+            "note": "root mean squared error (same units as target)"
+          },
+          "WAPE": {
+            "value": 2.856839676565271,
+            "n": 344,
+            "note": "100% * sum|e| / sum|actual|"
+          },
+          "MAPE": {
+            "value": 2.926648702139376,
+            "n": 344,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
+          },
+          "sMAPE": {
+            "value": 2.9098202324584714,
+            "n": 344,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
+          }
+        }
+      },
+      "seasonal_naive_weekly": {
+        "n_eligible": 344,
+        "metrics": {
+          "MAE": {
+            "value": 16.51393313953488,
+            "n": 344,
+            "note": "mean absolute error (same units as target)"
+          },
+          "RMSE": {
+            "value": 22.094713340433504,
+            "n": 344,
+            "note": "root mean squared error (same units as target)"
+          },
+          "WAPE": {
+            "value": 5.995098319343118,
+            "n": 344,
+            "note": "100% * sum|e| / sum|actual|"
+          },
+          "MAPE": {
+            "value": 6.008376475244585,
+            "n": 344,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
+          },
+          "sMAPE": {
+            "value": 5.9910699553970685,
+            "n": 344,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
+          }
+        }
+      },
+      "seasonal_naive_annual_365": {
+        "n_eligible": 344,
+        "metrics": {
+          "MAE": {
+            "value": 39.059999999999995,
+            "n": 344,
+            "note": "mean absolute error (same units as target)"
+          },
+          "RMSE": {
+            "value": 50.49382134634867,
+            "n": 344,
+            "note": "root mean squared error (same units as target)"
+          },
+          "WAPE": {
+            "value": 14.180058643506023,
+            "n": 344,
+            "note": "100% * sum|e| / sum|actual|"
+          },
+          "MAPE": {
+            "value": 14.018582742274447,
+            "n": 344,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
+          },
+          "sMAPE": {
+            "value": 15.751478680863064,
+            "n": 344,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
+          }
+        }
+      },
+      "moving_average_7_trailing": {
+        "n_eligible": 344,
+        "metrics": {
+          "MAE": {
+            "value": 11.379823089700995,
+            "n": 344,
+            "note": "mean absolute error (same units as target)"
+          },
+          "RMSE": {
+            "value": 15.385643902548798,
+            "n": 344,
+            "note": "root mean squared error (same units as target)"
+          },
+          "WAPE": {
+            "value": 4.131248304267384,
+            "n": 344,
+            "note": "100% * sum|e| / sum|actual|"
+          },
+          "MAPE": {
+            "value": 4.177097443566239,
+            "n": 344,
+            "note": "mean of absolute % errors where actual!=0; skipped 0 point(s) with actual==0 (out of 344 evaluated pairs)"
+          },
+          "sMAPE": {
+            "value": 4.145000035081444,
+            "n": 344,
+            "note": "sMAPE form 100*mean(|a-p|/((|a|+|p|)/2)); skipped 0 point(s) with |a|+|p|==0 (out of 344 evaluated pairs)"
+          }
+        }
+      }
+    }
+  }
+}
