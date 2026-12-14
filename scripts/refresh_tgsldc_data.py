@@ -177,14 +177,12 @@ def main() -> int:
         print(f"[refresh] planned skipped (already exist): {skipped_existing}")
 
         if args.dry_run:
-            # still report latest after hypothetical? no changes
             latest_after = _fetch_latest_energy_met_info(session)
             print(f"[refresh] latest energy_met in DB (unchanged, dry-run): {latest_after['latest_energy_met_date']}")
-            # missing dates in requested range (based on parsed dates present)
             parsed_dates = set()
             for row in parsed.rows:
                 try:
-                    parsed_dates.add(date.fromisoformat(str(row.get('observation_date'))))
+                    parsed_dates.add(date.fromisoformat(str(row.get("observation_date"))))
                 except Exception:
                     pass
             try:
@@ -197,10 +195,9 @@ def main() -> int:
                         missing.append(cur.isoformat())
                     cur += timedelta(days=1)
                 if missing:
-                    print(f"[refresh] missing dates in requested range (from downloaded file): {missing[:60]}{'...' if len(missing)>60 else ''}")
+                    print(f"[refresh] missing dates in requested range (from downloaded file): {missing[:60]}{'...' if len(missing) > 60 else ''}")
             except Exception:
                 pass
-            # write report
             reports_dir = Path(args.reports_dir)
             reports_dir.mkdir(parents=True, exist_ok=True)
             rep = {
@@ -220,15 +217,22 @@ def main() -> int:
             print("[refresh] DB updated: no (dry-run)")
             return 0
 
-        # Real ingest: use existing ingest_tgsldc_range logic by calling it? Or do inline.
-        # We'll call ingest_tgsldc_range for consistency, then summarize.
+        # Real ingest: reuse the already-downloaded file (no second download)
         from poweriq.storage.ingest_tgsldc import ingest_tgsldc_range
 
-        res = ingest_tgsldc_range(session, from_date, to_date, raw_dir=args.raw_dir)
+        res = ingest_tgsldc_range(
+            session,
+            from_date,
+            to_date,
+            raw_dir=args.raw_dir,
+            download_meta=meta,
+            parsed_rows=parsed.rows,
+            validation=validation,
+        )
         latest_after = _fetch_latest_energy_met_info(session)
         print(f"[refresh] ingest status: {res.get('status')}, run_id: {res.get('run_id')}")
         print(f"[refresh] newly inserted metric observations (accepted): {res.get('accepted_inserts_attempted')}")
-        print(f"[refresh] skipped existing (not counted explicitly by ingest): {skipped_existing} (estimated from pre-check) — note: ingest skips existing rows")
+        print(f"[refresh] skipped existing (pre-check estimate context): {skipped_existing}")
         print(f"[refresh] latest energy_met in DB after run: {latest_after['latest_energy_met_date']}")
 
         reports_dir = Path(args.reports_dir)

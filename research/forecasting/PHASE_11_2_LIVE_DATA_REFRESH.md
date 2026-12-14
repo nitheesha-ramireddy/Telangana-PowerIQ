@@ -134,4 +134,4 @@ If no new TGSLDC data exists, report “no new source observations available” 
 - TGSLDC public export availability/timeliness is outside this repo; delays yield `delayed` freshness.
 - Forecast requires sufficient historical lags/rolling windows in DB; large gaps can cause 422 until data coverage is adequate.
 - No automatic scheduled refresh in this phase (manual CLI).
-- `refresh_tgsldc_data.py` in non-dry-run may download twice in the current implementation (once for summary, once inside `ingest_tgsldc_range`) — acceptable but can be optimized later.
+- `refresh_tgsldc_data.py` downloads each requested period once per run: it performs a single download/parse/validate pass, uses that result for summary and (on real ingest) passes it into `ingest_tgsldc_range` to persist without re-downloading.
