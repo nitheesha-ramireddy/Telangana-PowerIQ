@@ -14,3 +14,6 @@
 
 ## Recommendations
 If continuing Phase 6 evaluation, add a post-hoc diagnostic step that samples origins (or aggregates) to compute residual ACF/Ljung–Box on rolling-origin one-step errors and saves plots/tables under `reports/forecasting/statistical/`.
+## Test (2026) diagnostics artifacts
+- Plots: `reports/forecasting/statistical/test_actual_vs_predicted_sarima.png`, `test_residuals_sarima.png` (and generic copies). These show out-of-sample forecast errors for the selected SARIMA on test dates.
+- No in-sample parameter re-selection used test data; test used only for final evaluation.

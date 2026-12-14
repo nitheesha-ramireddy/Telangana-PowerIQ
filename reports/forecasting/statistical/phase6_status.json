@@ -1,6 +1,7 @@
 {
-  "status": "validation_complete_test_not_run",
+  "status": "validation_and_test_complete",
   "validation_period": "2024-01-01_to_2025-12-31",
+  "test_period": "2026-01-01_to_2026-12-10",
   "configs_evaluated_validation": [
     "ARIMA(1,1,1)",
     "ARIMA(2,1,1)",
@@ -10,9 +11,18 @@
     "ETS(A,A,N)",
     "ETS(A,Ad,N)"
   ],
+  "configs_evaluated_test": [
+    "ARIMA(1,1,2)",
+    "SARIMA(1,1,1)(1,0,0,7)"
+  ],
   "artifacts": [
-    "phase6_results.json (validation-only)",
+    "phase6_results.json (validation snapshot)",
+    "phase6_test_results.json",
     "sarimax_validation_*.csv",
-    "ets_validation_*.csv"
+    "sarimax_test_*.csv",
+    "ets_validation_*.csv",
+    "test_model_comparison.csv",
+    "test_actual_vs_predicted*.png",
+    "test_residuals*.png"
   ]
 }

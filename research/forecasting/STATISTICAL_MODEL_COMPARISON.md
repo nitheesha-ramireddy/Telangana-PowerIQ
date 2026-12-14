@@ -29,3 +29,13 @@ All listed models/baseline above were evaluated on the same validation target da
 
 ## Recommendation (provisional, validation-only)
 If proceeding to a **test evaluation step** (separately approved), prioritize evaluating **SARIMA(1,1,1)(1,0,0,7)** (best validation MAE among tested) and optionally the best non-seasonal ARIMA (`ARIMA(1,1,2)`) as a simpler comparator on the **reserved 2026 test set** using the same leakage-safe rules. **Do not use test results to change these choices after the fact.** If test does not confirm improvement, retain **naive** as benchmark.
+## Test results (2026-01-01–2026-12-10), common dates (n=344)
+| Model | MAE (MU) | RMSE (MU) | WAPE (%) |
+|---|---:|---:|---:|
+| naive | 7.869 | 12.141 | 3.424 |
+| ARIMA(1,1,2) | 7.742 | 10.757 | 2.811 |
+| SARIMA(1,1,1)(1,0,0,7) | **7.624** | **10.726** | **2.768** |
+
+**Validation vs test (MAE):** naive 7.330 → 7.869; ARIMA(1,1,2) 7.013 → 7.742; SARIMA(1,1,1)(1,0,0,7) 6.860 → 7.624. Errors increased on test relative to validation for all three (harder period), but the **relative ranking preserved**: SARIMA best, then ARIMA, then naive.
+
+**Answers (test):** (1) SARIMA outperformed naive on common test dates (lower MAE/RMSE/WAPE). (2) ARIMA(1,1,2) outperformed naive (small margin). (3) SARIMA outperformed ARIMA. (4) Validation improvement direction generalized (all three better/worse in same order trend sense? ranking held; magnitudes worsened) — qualitative generalization of ranking held, absolute gains smaller in effect vs naive? No: naive also worsened. Ranking held. (5) Coverage full on evaluated set (n_eligible 344, no fit failures). (6) SARIMA gave modest additional improvement over ARIMA on test (~0.118 MU MAE) at higher fit cost (runtime) — modest justification depending on use case. (7) **Recommended benchmark going forward (provisional):** SARIMA(1,1,1)(1,0,0,7) is the best among tested on both validation and test common-date evaluations; however improvements over naive are modest (~0.25 MU MAE on test). If simplicity/operational cost matters more than this small gain, naive remains defensible. This is **not** a claim of universal superiority.
