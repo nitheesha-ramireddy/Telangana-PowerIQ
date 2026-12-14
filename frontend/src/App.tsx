@@ -240,17 +240,17 @@ export default function App() {
         <div className="panel forecast-highlight">
           {latestForecast ? (
             <>
-              <p><strong>Latest actual data date:</strong> {latestForecast.latest_actual_observation_date}</p>
-              <p><strong>Forecast origin date:</strong> {latestForecast.forecast_origin_date}</p>
-              <p><strong>Forecast target date:</strong> {latestForecast.forecast_date}</p>
-              <p><strong>Forecast generated (IST):</strong> {latestForecast.forecast_generated_at_ist}</p>
-              <p><strong>Data freshness:</strong> <span className={latestForecast.data_freshness_status === 'fresh' ? '' : 'error'}>{latestForecast.data_freshness_status}</span>
+              <p><strong>Latest actual data date:</strong> {latestForecast.latest_actual_observation_date || 'Unavailable'}</p>
+              <p><strong>Forecast origin date:</strong> {latestForecast.forecast_origin_date || 'Unavailable'}</p>
+              <p><strong>Forecast target date:</strong> {latestForecast.forecast_date || 'Unavailable'}</p>
+              <p><strong>Forecast generated (IST):</strong> {latestForecast.forecast_generated_at_ist || 'Unavailable'}</p>
+              <p><strong>Data freshness:</strong> <span className={latestForecast.data_freshness_status === 'fresh' ? '' : 'error'}>{latestForecast.data_freshness_status || 'Unavailable'}</span>
                 {latestForecast.data_freshness_detail ? <span style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: 4 }}>{latestForecast.data_freshness_detail}</span> : null}
               </p>
               <p style={{ marginTop: 8 }}><strong>Predicted energy (MU):</strong> {formatNum(latestForecast.predicted_energy_consumption_mu)}</p>
               <p><strong>Model:</strong> {latestForecast.model_name} ({latestForecast.model_version_or_config})</p>
-              <p><strong>Horizon:</strong> {latestForecast.forecast_horizon}</p>
-              <p style={{marginTop:12, fontSize:'0.85rem', color:'var(--text-muted)'}}>{latestForecast.data_availability_note}</p>
+              <p><strong>Horizon:</strong> {latestForecast.forecast_horizon || 'Unavailable'}</p>
+              <p style={{marginTop:12, fontSize:'0.85rem', color:'var(--text-muted)'}}>{latestForecast.data_availability_note || ''}</p>
               <p style={{marginTop:8, fontSize:'0.85rem', color:'var(--warning)'}}>This is a model estimate, not an observed measurement. A forecast generated today targets the day after the latest available actual observation.</p>
             </>
           ) : <p className="status-msg">No forecast available.</p>}
