@@ -1,0 +1,7 @@
+split,mean,ci_lo,ci_hi,n,block_len,n_boot,seed,method
+validation,1.3593801253875153,1.090297696815065,1.6291380470133114,731,7,5000,42,non-circular moving block bootstrap (percentile 95% CI)
+validation,1.3593801253875153,1.0693327366617311,1.6429551703288812,731,14,5000,42,non-circular moving block bootstrap (percentile 95% CI)
+validation,1.3593801253875153,1.0707175244718923,1.652865348169457,731,21,5000,42,non-circular moving block bootstrap (percentile 95% CI)
+test,1.1258029036972794,0.6373525975279578,1.6004602483741894,344,7,5000,42,non-circular moving block bootstrap (percentile 95% CI)
+test,1.1258029036972794,0.5464492134501695,1.625791344580251,344,14,5000,42,non-circular moving block bootstrap (percentile 95% CI)
+test,1.1258029036972794,0.5258601428464851,1.5811914665052071,344,21,5000,42,non-circular moving block bootstrap (percentile 95% CI)

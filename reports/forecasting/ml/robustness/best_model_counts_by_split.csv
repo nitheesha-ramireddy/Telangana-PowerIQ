@@ -1,0 +1,7 @@
+split,best_model_ae,count
+test,Lasso,183
+test,Naive,88
+test,SARIMA,73
+validation,Lasso,380
+validation,Naive,159
+validation,SARIMA,192

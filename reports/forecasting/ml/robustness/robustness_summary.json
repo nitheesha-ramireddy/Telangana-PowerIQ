@@ -1,0 +1,13 @@
+{
+  "notes": "Phase 8 robustness: d_t = |e_baseline| - |e_lasso|, positive favors Lasso.",
+  "validation": {
+    "n_common": 731,
+    "d_nv_mean": 1.3593801253875153,
+    "d_sv_mean": 0.8897697418963
+  },
+  "test": {
+    "n_common": 344,
+    "d_nv_mean": 1.1258029036972794,
+    "d_sv_mean": 0.8803225485739502
+  }
+}
