@@ -32,3 +32,9 @@
 
 ## 7. Conclusion stance
 Do not claim significance without dependence-aware inference on test; prefer reporting both IID and MBB/HAC results with assumptions stated.
+## Implementation status (this pass)
+- **Done:** Generated ACF/PACF plots for out-of-sample forecast errors (validation/test × naive, ARIMA(1,1,2), SARIMA(1,1,1)(1,0,0,7)) saved as `reports/forecasting/statistical/diagnostics/acf_pacf_*_{split}_{model}.png`. Plots use existing `error = actual - predicted` series on common dates; lags up to min(40, n/2-1) with 95% bands. Missing dates were not imputed (gaps not present in these aligned series).
+- **Not completed in this pass:** In-sample SARIMA residual ACF/PACF (requires fitting SARIMA on train+validation only and exporting residuals); moving-block bootstrap numerical runs and CSV/JSON outputs; HAC-aware Diebold–Mariano numerical runs and CSV/JSON outputs. These remain specified above and are recommended follow-up work.
+
+## Interpretation note (from OOS ACF/PACF plots)
+Visual inspection of generated plots should be done alongside the note that rolling-origin OOS errors can exhibit structure; Ljung–Box results in `phase6_1_diagnostics.json` remain indicative. No formal dependence-aware significance claims are added here beyond Phase 6.1.

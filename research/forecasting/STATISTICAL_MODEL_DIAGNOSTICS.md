@@ -23,3 +23,6 @@ See `research/forecasting/PHASE_6_1_DIAGNOSTIC_ANALYSIS.md`, `research/forecasti
 
 ## Phase 6.2 (robust inference)
 See `research/forecasting/PHASE_6_2_ROBUST_INFERENCE.md` for planned/defined methods (ACF/PACF of OOS errors, moving-block bootstrap, HAC-aware DM) and caveats. Phase 6.1 used IID bootstrap; dependence-aware reanalysis is recommended before strong causal/statistical claims on the test period.
+
+### Phase 6.2 additions (OOS ACF/PACF)
+ACF/PACF plots for out-of-sample forecast errors (validation/test for naive, ARIMA(1,1,2), SARIMA(1,1,1)(1,0,0,7)) are in `reports/forecasting/statistical/diagnostics/acf_pacf_*.png`. In-sample SARIMA residual ACF/PACF (train+validation fit) not yet generated in this pass.
