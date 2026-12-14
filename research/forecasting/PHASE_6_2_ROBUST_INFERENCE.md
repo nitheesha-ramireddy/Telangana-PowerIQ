@@ -39,3 +39,5 @@
 ## 6. Reproducibility
 - Script: `scripts/run_phase62_robust_inference.py` (MBB + HAC-DM). ACF/PACF OOS plots generated separately (documented in prior commit). Outputs in `reports/forecasting/statistical/diagnostics/phase6_2_*`.
 - Seeds: MBB seed 42, B=5000. Block lengths {7,14,21}. HAC lag rule as stated.
+## Phase 6.3 addition
+In-sample SARIMA(1,1,1)(1,0,0,7) residual ACF/PACF (train+validation, 2020-01-01–2025-12-31, test excluded) saved as `diagnostics/acf_pacf_insample_sarima.png` with diagnostics in `diagnostics/insample_sarima_residual_diagnostics.json`.

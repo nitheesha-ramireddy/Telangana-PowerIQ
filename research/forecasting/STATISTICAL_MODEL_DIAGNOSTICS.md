@@ -29,3 +29,6 @@ ACF/PACF plots for out-of-sample forecast errors (validation/test for naive, ARI
 
 ### Phase 6.2 robust inference outputs
 `phase6_2_robust_inference.json`, `phase6_2_mbb_results.csv`, `phase6_2_hac_dm_results.csv` contain MBB (bl7/14/21, B=5000) and HAC-NW DM (abs loss) results for validation and test comparisons.
+
+### Phase 6.3 (in-sample SARIMA residuals)
+`reports/forecasting/statistical/diagnostics/acf_pacf_insample_sarima.png` and `insample_sarima_residual_diagnostics.json` (fit 2020-01-01–2025-12-31, test excluded). Ljung–Box reported at lags 7/14/21 in JSON; interpret cautiously given calendar NaN handling.
