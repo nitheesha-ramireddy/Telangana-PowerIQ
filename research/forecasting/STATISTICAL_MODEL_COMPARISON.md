@@ -45,3 +45,7 @@ See `research/forecasting/PHASE_6_1_DIAGNOSTIC_ANALYSIS.md`, `research/forecasti
 
 ## Phase 6.2 (robust inference)
 See `research/forecasting/PHASE_6_2_ROBUST_INFERENCE.md` for planned/defined methods (ACF/PACF of OOS errors, moving-block bootstrap, HAC-aware DM) and caveats. Phase 6.1 used IID bootstrap; dependence-aware reanalysis is recommended before strong causal/statistical claims on the test period.
+
+### Phase 6.2 robust inference (summary)
+- MBB (non-circular, B=5000, bl∈{7,14,21}): validation CIs exclude 0 for ARIMA/SARIMA vs naive; SARIMA vs ARIMA CIs include 0. Test: all key comparisons have CIs crossing 0 (SARIMA vs naive borderline at some blocks). See `phase6_2_mbb_results.csv`.
+- HAC-DM (NW, abs loss): validation p<0.05 for ARIMA/SARIMA vs naive and SARIMA vs ARIMA (mixed). Test: p=0.414 (ARIMA vs naive), p=0.068 (SARIMA vs naive), p=0.242 (SARIMA vs ARIMA) — not significant at 0.05.

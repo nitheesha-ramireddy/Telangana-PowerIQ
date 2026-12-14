@@ -1,0 +1,257 @@
+{
+  "notes": "Phase 6.2 robust inference; positive g_mean = |e_naive|-|e_model| favors model (absolute loss).",
+  "validation": {
+    "n_common": 731,
+    "mbb": {
+      "bl7_ARIMA_vs_naive": {
+        "mean": 0.31674880804981415,
+        "ci_lo": 0.12565996686003286,
+        "ci_hi": 0.5114245858906701,
+        "n": 731,
+        "block_len": 7,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl7_SARIMA_vs_naive": {
+        "mean": 0.4696103834912151,
+        "ci_lo": 0.27743471482209975,
+        "ci_hi": 0.6540089210233675,
+        "n": 731,
+        "block_len": 7,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl7_SARIMA_vs_ARIMA": {
+        "mean": 0.15286157544140094,
+        "ci_lo": 0.0067601343834747,
+        "ci_hi": 0.2849032719671636,
+        "n": 731,
+        "block_len": 7,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl14_ARIMA_vs_naive": {
+        "mean": 0.31674880804981415,
+        "ci_lo": 0.12647452612363597,
+        "ci_hi": 0.5333018582501696,
+        "n": 731,
+        "block_len": 14,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl14_SARIMA_vs_naive": {
+        "mean": 0.4696103834912151,
+        "ci_lo": 0.271207405506376,
+        "ci_hi": 0.6679177570268944,
+        "n": 731,
+        "block_len": 14,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl14_SARIMA_vs_ARIMA": {
+        "mean": 0.15286157544140094,
+        "ci_lo": -0.01241504529661346,
+        "ci_hi": 0.296194121518986,
+        "n": 731,
+        "block_len": 14,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl21_ARIMA_vs_naive": {
+        "mean": 0.31674880804981415,
+        "ci_lo": 0.12225178279083669,
+        "ci_hi": 0.5571969915404195,
+        "n": 731,
+        "block_len": 21,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl21_SARIMA_vs_naive": {
+        "mean": 0.4696103834912151,
+        "ci_lo": 0.27706817510130893,
+        "ci_hi": 0.6689771537392283,
+        "n": 731,
+        "block_len": 21,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl21_SARIMA_vs_ARIMA": {
+        "mean": 0.15286157544140094,
+        "ci_lo": -0.02664253482447851,
+        "ci_hi": 0.2960066072774779,
+        "n": 731,
+        "block_len": 21,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      }
+    },
+    "dm": {
+      "ARIMA_vs_naive": {
+        "loss": "absolute_error",
+        "n": 731,
+        "mean_g": 0.31674880804981415,
+        "hac_lag": 6,
+        "nw_var_mean": 0.009634161342288958,
+        "dm_stat": 3.22706736738956,
+        "p_value": 0.0012506601096540226,
+        "note": "H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution."
+      },
+      "SARIMA_vs_naive": {
+        "loss": "absolute_error",
+        "n": 731,
+        "mean_g": 0.4696103834912151,
+        "hac_lag": 6,
+        "nw_var_mean": 0.009189232752950737,
+        "dm_stat": 4.898894254345485,
+        "p_value": 9.637749309732158e-07,
+        "note": "H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution."
+      },
+      "SARIMA_vs_ARIMA": {
+        "loss": "absolute_error",
+        "n": 731,
+        "mean_g": 0.15286157544140094,
+        "hac_lag": 6,
+        "nw_var_mean": 0.004755193837630887,
+        "dm_stat": 2.2167372478205416,
+        "p_value": 0.02664105188399324,
+        "note": "H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution."
+      }
+    }
+  },
+  "test": {
+    "n_common": 344,
+    "mbb": {
+      "bl7_ARIMA_vs_naive": {
+        "mean": 0.12748760714909818,
+        "ci_lo": -0.16800242843958227,
+        "ci_hi": 0.452472257124086,
+        "n": 344,
+        "block_len": 7,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl7_SARIMA_vs_naive": {
+        "mean": 0.24548035512332936,
+        "ci_lo": -0.02131663664739431,
+        "ci_hi": 0.526459834999013,
+        "n": 344,
+        "block_len": 7,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl7_SARIMA_vs_ARIMA": {
+        "mean": 0.11799274797423118,
+        "ci_lo": -0.08632419233890715,
+        "ci_hi": 0.31233177458122513,
+        "n": 344,
+        "block_len": 7,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl14_ARIMA_vs_naive": {
+        "mean": 0.12748760714909818,
+        "ci_lo": -0.17324017944698755,
+        "ci_hi": 0.46551270384587184,
+        "n": 344,
+        "block_len": 14,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl14_SARIMA_vs_naive": {
+        "mean": 0.24548035512332936,
+        "ci_lo": -0.03073247999042595,
+        "ci_hi": 0.5457166391337908,
+        "n": 344,
+        "block_len": 14,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl14_SARIMA_vs_ARIMA": {
+        "mean": 0.11799274797423118,
+        "ci_lo": -0.08956200937653051,
+        "ci_hi": 0.31342644932692143,
+        "n": 344,
+        "block_len": 14,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl21_ARIMA_vs_naive": {
+        "mean": 0.12748760714909818,
+        "ci_lo": -0.17714960583892,
+        "ci_hi": 0.48738136624431166,
+        "n": 344,
+        "block_len": 21,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl21_SARIMA_vs_naive": {
+        "mean": 0.24548035512332936,
+        "ci_lo": -0.024493900223576476,
+        "ci_hi": 0.541914143614803,
+        "n": 344,
+        "block_len": 21,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      },
+      "bl21_SARIMA_vs_ARIMA": {
+        "mean": 0.11799274797423118,
+        "ci_lo": -0.10494472882020202,
+        "ci_hi": 0.3043547078286213,
+        "n": 344,
+        "block_len": 21,
+        "n_boot": 5000,
+        "seed": 42,
+        "method": "non-circular moving block bootstrap (percentile 95% CI)"
+      }
+    },
+    "dm": {
+      "ARIMA_vs_naive": {
+        "loss": "absolute_error",
+        "n": 344,
+        "mean_g": 0.12748760714909818,
+        "hac_lag": 5,
+        "nw_var_mean": 0.024320062009464447,
+        "dm_stat": 0.8174959896413164,
+        "p_value": 0.4136450401714704,
+        "note": "H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution."
+      },
+      "SARIMA_vs_naive": {
+        "loss": "absolute_error",
+        "n": 344,
+        "mean_g": 0.24548035512332936,
+        "hac_lag": 5,
+        "nw_var_mean": 0.018130836894688685,
+        "dm_stat": 1.8230887763317951,
+        "p_value": 0.06828994621448503,
+        "note": "H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution."
+      },
+      "SARIMA_vs_ARIMA": {
+        "loss": "absolute_error",
+        "n": 344,
+        "mean_g": 0.11799274797423118,
+        "hac_lag": 5,
+        "nw_var_mean": 0.010164942388289194,
+        "dm_stat": 1.17031522492632,
+        "p_value": 0.2418741371858002,
+        "note": "H0: E[|e_naive|-|e_model|]=0; g_mean>0 favors model. Normal approx; HAC assumptions caution."
+      }
+    }
+  }
+}
