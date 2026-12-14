@@ -1,0 +1,124 @@
+export interface HealthResponse {
+  status: string;
+  model_loaded: boolean;
+  model_name: string | null;
+  target_metric: string;
+  target_unit: string;
+}
+
+export interface LatestForecastResponse {
+  forecast_date: string;
+  forecast_origin_date: string;
+  predicted_energy_consumption_mu: number;
+  unit: string;
+  model_name: string;
+  model_version_or_config: string;
+  forecast_horizon: string;
+  data_availability_note: string;
+}
+
+export interface ModelInfoResponse {
+  model_family: string;
+  algorithm: string;
+  selected_alpha: number | null;
+  target_metric: string;
+  target_unit: string;
+  training_date_range: Record<string, unknown>;
+  feature_count: number;
+  forecast_horizon: string;
+  evaluation_metrics_note: string;
+}
+
+export interface DailyObs {
+  date: string;
+  energy_met: number;
+  unit: string;
+}
+
+export interface DailyResponse {
+  observations: DailyObs[];
+  requested_start: string;
+  requested_end: string;
+  first_available_date: string | null;
+  last_available_date: string | null;
+  count: number;
+  missing_dates_in_range: string[];
+}
+
+export interface MonthlyItem {
+  month: string;
+  total_energy_met: number | null;
+  unit: string;
+  observed_days: number;
+  expected_days: number;
+  coverage_percentage: number | null;
+  is_complete: boolean;
+}
+
+export interface MonthlyResponse {
+  months: MonthlyItem[];
+  note: string;
+}
+
+export interface YearlyItem {
+  year: number;
+  total_energy_met: number | null;
+  unit: string;
+  observed_days: number;
+  expected_days: number;
+  coverage_percentage: number | null;
+  is_complete: boolean;
+}
+
+export interface YearlyResponse {
+  years: YearlyItem[];
+  note: string;
+}
+
+export interface AvailabilityResponse {
+  metric_name: string;
+  unit: string;
+  first_available_date: string | null;
+  last_available_date: string | null;
+  total_observation_count: number;
+  distinct_observation_dates: number;
+  missing_calendar_dates_in_range: string[];
+  data_source_identifier: string;
+}
+
+async function fetchJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`API ${res.status}: ${text.slice(0, 200)}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  health: () => fetchJson<HealthResponse>('/api/v1/forecast/health'),
+  latestForecast: () => fetchJson<LatestForecastResponse>('/api/v1/forecast/latest'),
+  modelInfo: () => fetchJson<ModelInfoResponse>('/api/v1/forecast/model'),
+  daily: (start?: string, end?: string) => {
+    const params = new URLSearchParams();
+    if (start) params.set('start_date', start);
+    if (end) params.set('end_date', end);
+    const qs = params.toString();
+    return fetchJson<DailyResponse>(`/api/v1/analytics/energy/daily${qs ? `?${qs}` : ''}`);
+  },
+  monthly: (start?: string, end?: string) => {
+    const params = new URLSearchParams();
+    if (start) params.set('start_date', start);
+    if (end) params.set('end_date', end);
+    const qs = params.toString();
+    return fetchJson<MonthlyResponse>(`/api/v1/analytics/energy/monthly${qs ? `?${qs}` : ''}`);
+  },
+  yearly: (start?: string, end?: string) => {
+    const params = new URLSearchParams();
+    if (start) params.set('start_date', start);
+    if (end) params.set('end_date', end);
+    const qs = params.toString();
+    return fetchJson<YearlyResponse>(`/api/v1/analytics/energy/yearly${qs ? `?${qs}` : ''}`);
+  },
+  availability: () => fetchJson<AvailabilityResponse>('/api/v1/analytics/energy/availability'),
+};
