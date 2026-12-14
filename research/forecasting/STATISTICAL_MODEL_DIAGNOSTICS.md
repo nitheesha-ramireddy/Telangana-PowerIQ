@@ -17,3 +17,6 @@ If continuing Phase 6 evaluation, add a post-hoc diagnostic step that samples or
 ## Test (2026) diagnostics artifacts
 - Plots: `reports/forecasting/statistical/test_actual_vs_predicted_sarima.png`, `test_residuals_sarima.png` (and generic copies). These show out-of-sample forecast errors for the selected SARIMA on test dates.
 - No in-sample parameter re-selection used test data; test used only for final evaluation.
+
+## Phase 6.1 additions
+See `research/forecasting/PHASE_6_1_DIAGNOSTIC_ANALYSIS.md`, `research/forecasting/FORECAST_ERROR_STABILITY.md`, and `reports/forecasting/statistical/diagnostics/*` for error distributions, monthly stability, paired bootstrap results, and diagnostic JSON/plots.
