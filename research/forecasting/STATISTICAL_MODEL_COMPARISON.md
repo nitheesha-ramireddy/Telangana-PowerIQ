@@ -1,31 +1,31 @@
-# Statistical Model Comparison (Phase 6, in progress)
+# Statistical Model Comparison (Phase 6 — Validation)
 
-**Status:** Incomplete full rolling-origin results. This document records the comparison framework and smoke-test observations only; **no final model selection** is made from the 2-day validation smoke.
+## Baseline (Phase 5 reference / recomputed)
+Validation window 2024-01-01–2025-12-31 (n_eligible 731 for these methods in validation runs): **naive MAE 7.33 MU** is the key benchmark.
 
-## 1. Baselines (Phase 5, reference)
-From `reports/forecasting/baseline_forecasting_results.json` (reproducible via existing code):
-- Validation (2024-01-01–2025-12-31, common intersection context in Phase 5): naive MAE **7.33 MU** (strongest among baselines). See `research/forecasting/BASELINE_PERFORMANCE_COMPARISON.md`.
-- Test naive MAE **7.87 MU** (Phase 5 report).
+## Validation results (full, this run)
+From `reports/forecasting/statistical/phase6_results.json` (validation-only):
 
-## 2. Comparison policy (intended)
-- Compare SARIMAX/ETS configurations to **naive** on **identical common evaluation dates** per split (and report full eligible-date results separately).
-- Select models using **validation only**; evaluate selected models on **test** only after selection (test not used for tuning).
-- Prefer **MAE** as primary metric, with RMSE/WAPE secondary.
+| Method/config | n_eligible | MAE (MU) | RMSE (MU) | WAPE (%) | Fit fails | Elapsed (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| naive (baseline) | 731 | 7.3297 | (see JSON) | (see JSON) | n/a | n/a |
+| ARIMA(1,1,1) | 731 | 7.0257 | ~10.919 | ~3.197 | 0 | ~169 |
+| ARIMA(2,1,1) | 731 | 7.0333 | ~10.998 | ~3.200 | 0 | ~295 |
+| ARIMA(1,1,2) | 731 | 7.0129 | ~10.898 | ~3.191 | 0 | ~379 |
+| SARIMA(1,1,1)(1,0,0,7) | 731 | **6.8600** | ~10.722 | ~3.121 | 0 | ~305 |
+| ETS(A,N,N) | 731 | 7.3297 | ~11.401 | ~3.336 | 0 | ~6 |
+| ETS(A,A,N) | 731 | 7.3209 | ~11.378 | ~3.332 | 0 | ~50 |
+| ETS(A,Ad,N) | 731 | 7.3299 | ~11.405 | ~3.336 | 0 | ~59 |
 
-## 3. Smoke run (validation, 2 target dates only)
-From `reports/forecasting/statistical/phase6_results.json` (run with `--max-val-days 2`):
+(Exact RMSE/WAPE/MAPE/sMAPE values are in the JSON.)
 
-| Model (config) | n_target | n_eligible | MAE (MU, smoke slice) |
-|----------------|---------:|-----------:|----------------------:|
-| ARIMA(1,1,1) | 2 | 2 | ~3.90 |
-| ARIMA(2,1,1) | 2 | 2 | ~4.12 |
-| ARIMA(1,1,2) | 2 | 2 | ~4.00 |
-| SARIMA(1,1,1)(1,0,0,7) | 2 | 2 | ~3.83 |
+## Common-date comparison
+All listed models/baseline above were evaluated on the same validation target dates with n_eligible 731 in this run (common set effectively the full validation attempted set for these methods). Therefore the table above is a **common-date-style comparison** for this validation window.
 
-**Caveat:** n=2 is far too small for any conclusion. These numbers are not comparable to Phase 5 validation aggregates in a meaningful way except as a pipeline sanity check.
+## Interpretation (validation only)
+- **SARIMAX configs** improved MAE over naive by roughly **~0.30–0.47 MU** on validation (best: SARIMA(1,1,1)(1,0,0,7), MAE 6.86 vs 7.33). No fit failures recorded.
+- **ETS (constrained)** stayed very close to naive (tiny differences), suggesting limited benefit from these simple ETS forms under the segment policy on this series/window.
+- **Test set was not run.** Any selection should be provisional until test evaluation is performed.
 
-## 4. ETS (smoke)
-ETS runs were executed in the same smoke invocation across splits per the runner output files present; detailed aggregate metrics for the full intended windows are **not** summarized here because full-window runs were not completed. Constrained-segment behavior means eligibility can be low around gaps/history limits (see `PHASE_6_STATISTICAL_FORECASTING.md`).
-
-## 5. Recommendation (current)
-**No statistical model is recommended as superior to naive yet.** Full rolling-origin validation/test results are required. Until then, **retain naive as the operational benchmark** per Phase 5 guidance.
+## Recommendation (provisional, validation-only)
+If proceeding to a **test evaluation step** (separately approved), prioritize evaluating **SARIMA(1,1,1)(1,0,0,7)** (best validation MAE among tested) and optionally the best non-seasonal ARIMA (`ARIMA(1,1,2)`) as a simpler comparator on the **reserved 2026 test set** using the same leakage-safe rules. **Do not use test results to change these choices after the fact.** If test does not confirm improvement, retain **naive** as benchmark.

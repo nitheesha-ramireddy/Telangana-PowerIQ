@@ -1,16 +1,16 @@
-# Statistical Model Diagnostics (Phase 6, in progress)
+# Statistical Model Diagnostics (Phase 6 — Validation)
 
-## Scope
-Diagnostics are planned for selected SARIMAX/ETS models after full rolling-origin runs: residual summaries, ACF/PACF plots, Ljung–Box tests (where appropriate), and forecast error plots saved under `reports/forecasting/statistical/`.
+## What was done
+- Synthetic structural tests: `tests/forecasting/test_statistical.py` (calendar NaN mapping, contiguous segment breaks, ETS origin-missing behavior, SARIMAX alignment smoke). All passing in full suite.
+- Full validation rolling-origin runs completed for all 7 configs with `fit_ok`/warnings recorded per forecast in CSVs under `reports/forecasting/statistical/` (`sarimax_validation_*.csv`, `ets_validation_*.csv`). In this validation run, **no fit failures** were recorded for any SARIMAX or ETS config (per `phase6_results.json`: `n_fit_failures` 0).
 
-## Current state
-- No full-run diagnostic artifacts generated in this session (no completed multi-split statistical evaluation run).
-- Unit/synthetic tests cover basic structural behavior (`tests/forecasting/test_statistical.py`) but not statistical residual diagnostics of fitted production models.
+## Not done (yet)
+- No aggregated residual ACF/PACF plots or Ljung–Box summaries generated into reports for the fitted validation runs (beyond per-row warnings in CSVs). No in-sample-vs-out-of-sample diagnostic report file produced.
 
-## Guidance (to apply when results exist)
-- Report residual mean/variance, ACF of residuals, and Ljung–Box p-values with caution: passing tests does not prove correctness; failures suggest remaining autocorrelation or misspecification.
-- Distinguish **in-sample fit diagnostics** from **rolling-origin out-of-sample error** analysis; prefer out-of-sample error charts for forecasting decisions.
-- Document convergence warnings and failed fits from the runner logs/CSVs.
+## Interpretation notes
+- SARIMAX used a calendar series with **NaN for missing dates** (not imputed); residual/diagnostic interpretation should be done carefully if/when extracted from fitted states.
+- ETS used **contiguous segments only** at each origin, so “model state” restarts across gaps by construction (documented limitation).
+- Prefer out-of-sample error (MAE/RMSE/WAPE on validation, and later test) for model choice over in-sample fit statistics.
 
-## Notes on SARIMAX with NaN
-Using a calendar series with NaN for missing dates is a deliberate representation (not imputation). Diagnostic interpretation should account for gaps in the observation pattern; full treatment requires inspection of actual fitted runs.
+## Recommendations
+If continuing Phase 6 evaluation, add a post-hoc diagnostic step that samples origins (or aggregates) to compute residual ACF/Ljung–Box on rolling-origin one-step errors and saves plots/tables under `reports/forecasting/statistical/`.
