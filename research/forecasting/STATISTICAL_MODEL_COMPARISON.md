@@ -42,3 +42,6 @@ If proceeding to a **test evaluation step** (separately approved), prioritize ev
 
 ## Phase 6.1 additions
 See `research/forecasting/PHASE_6_1_DIAGNOSTIC_ANALYSIS.md`, `research/forecasting/FORECAST_ERROR_STABILITY.md`, and `reports/forecasting/statistical/diagnostics/*` for error distributions, monthly stability, paired bootstrap results, and diagnostic JSON/plots.
+
+## Phase 6.2 (robust inference)
+See `research/forecasting/PHASE_6_2_ROBUST_INFERENCE.md` for planned/defined methods (ACF/PACF of OOS errors, moving-block bootstrap, HAC-aware DM) and caveats. Phase 6.1 used IID bootstrap; dependence-aware reanalysis is recommended before strong causal/statistical claims on the test period.
