@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import App from './App';
 import * as api from './lib/api';
@@ -78,7 +78,10 @@ describe('App', () => {
     await waitFor(() => {
       expect(screen.getByText('Telangana PowerIQ')).toBeInTheDocument();
     });
-    expect(screen.getByText('Next-day forecasting')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Telangana Energy Overview' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Daily Analytics' }).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Daily Analytics' })[0]);
+    expect(screen.getByRole('heading', { name: 'Daily Electricity Analytics' })).toBeInTheDocument();
   });
 
   it('shows error state when API fails', async () => {
