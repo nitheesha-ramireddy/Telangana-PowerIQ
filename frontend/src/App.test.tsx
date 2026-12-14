@@ -11,6 +11,7 @@ vi.mock('./lib/api', () => ({
     daily: vi.fn(),
     monthly: vi.fn(),
     yearly: vi.fn(),
+    monthlyForecast: vi.fn(),
   },
 }));
 
@@ -54,6 +55,23 @@ describe('App', () => {
     });
     (api.api.monthly as any).mockResolvedValue({ months: [], note: '' });
     (api.api.yearly as any).mockResolvedValue({ years: [], note: '' });
+    (api.api.monthlyForecast as any).mockResolvedValue({
+      forecast_month: '2026-12',
+      forecast_year: 2026,
+      forecast_month_num: 12,
+      forecast_origin_date: '2026-11-01',
+      latest_complete_historical_month: '2026-11',
+      latest_actual_daily_observation_date: '2026-12-13',
+      predicted_monthly_energy_consumption_mu: 6991.33,
+      unit: 'MU',
+      model_name: 'Seasonal Naive (lag 12)',
+      model_configuration: 'test',
+      forecast_horizon: '1 calendar month ahead',
+      forecast_generated_at_ist: '2026-12-14T10:00:00+05:30',
+      data_coverage_note: 'note',
+      partial_current_month_info: {},
+      limitations: ['lim'],
+    });
 
     render(<App />);
     expect(screen.getByText(/Loading/i)).toBeInTheDocument();
@@ -70,6 +88,23 @@ describe('App', () => {
     (api.api.daily as any).mockResolvedValue({ observations: [], requested_start: '', requested_end: '', first_available_date: null, last_available_date: null, count: 0, missing_dates_in_range: [] });
     (api.api.monthly as any).mockResolvedValue({ months: [], note: '' });
     (api.api.yearly as any).mockResolvedValue({ years: [], note: '' });
+    (api.api.monthlyForecast as any).mockResolvedValue({
+      forecast_month: '2026-12',
+      forecast_year: 2026,
+      forecast_month_num: 12,
+      forecast_origin_date: '2026-11-01',
+      latest_complete_historical_month: '2026-11',
+      latest_actual_daily_observation_date: '2026-12-13',
+      predicted_monthly_energy_consumption_mu: 6991.33,
+      unit: 'MU',
+      model_name: 'Seasonal Naive (lag 12)',
+      model_configuration: 'test',
+      forecast_horizon: '1 calendar month ahead',
+      forecast_generated_at_ist: '2026-12-14T10:00:00+05:30',
+      data_coverage_note: 'note',
+      partial_current_month_info: {},
+      limitations: ['lim'],
+    });
 
     render(<App />);
     await waitFor(() => {
