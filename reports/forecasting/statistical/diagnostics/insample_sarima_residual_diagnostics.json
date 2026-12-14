@@ -1,0 +1,22 @@
+{
+  "model": "SARIMA(1,1,1)(1,0,0,7)",
+  "fit_period": "2020-01-01 to 2025-12-31 (train+validation; test 2026 excluded)",
+  "n_residuals_nonan": 2190,
+  "residual_mean": 0.1052534964020203,
+  "residual_std": 10.312712211011881,
+  "ljung_box": {
+    "lag7": {
+      "lb_stat": 17.01050020606461,
+      "pvalue": 0.017328600532120975
+    },
+    "lag14": {
+      "lb_stat": 55.724188200085614,
+      "pvalue": 6.49874225175829e-07
+    },
+    "lag21": {
+      "lb_stat": 72.55066212007708,
+      "pvalue": 1.3628477954071e-07
+    }
+  },
+  "notes": "In-sample residuals from SARIMAX fitted on calendar series with NaN for missing dates (no imputation). ACF/PACF interpret with caution due to gaps/irregular effective spacing in fit context."
+}
