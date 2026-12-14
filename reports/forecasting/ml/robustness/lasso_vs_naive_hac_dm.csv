@@ -1,0 +1,3 @@
+split,loss,n,mean_g,hac_lag,nw_var_mean,dm_stat,p_value,note
+validation,absolute_error,731,1.3593801253875153,6,0.019151061858186835,9.823007747252086,0.0,H0: E[d_t]=0 where d_t=|e_baseline|-|e_lasso|; g_mean>0 favors Lasso. Normal approx; HAC assumptions caution.
+test,absolute_error,344,1.1258029036972794,5,0.05723485136119857,4.7057850408186335,2.528908825905063e-06,H0: E[d_t]=0 where d_t=|e_baseline|-|e_lasso|; g_mean>0 favors Lasso. Normal approx; HAC assumptions caution.
