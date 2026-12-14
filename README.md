@@ -1,16 +1,18 @@
 # Telangana PowerIQ
 
-Research-oriented electricity consumption analytics and hourly load forecasting platform for Telangana (Phase 1–2 in progress).
+Research-oriented platform for Telangana **state-level daily electricity analytics and forecasting** (TGSLDC Power Supply Position). It provides historical analytics APIs/UI, a **daily next-day `energy_met` (MU) forecast** (Lasso pipeline), and a separate **monthly total forecast** (Seasonal Naive lag 12 over complete months). This is a research/prototype system, not real-time grid monitoring or billing.
 
 ## Current scientifically supported scope (important)
 - **Electricity (verified public sources):** Telangana **state-level daily** Power Supply Position data via TGSLDC public export (XLSX). **No public district-wise hourly electricity demand** was found in Phase 1 research.
-- **Weather:** Open-Meteo Historical Weather API (model/reanalysis-derived). Data are **not** direct district weather-station measurements.
+- **Weather:** Open-Meteo Historical Weather API (model/reanalysis-derived). Data are **not** direct district weather-station measurements and are **not** used in the committed daily Lasso forecast.
 - **District coordinates:** Only **Hyderabad** has a verified representative coordinate recorded (`src/poweriq/config/districts.py`, source documented in `research/DISTRICT_COORDINATE_SOURCES.md`). Other districts are **unverified** (coordinates null); collectors must not fabricate them.
 
 ## Repository layout (key parts)
-- `research/` — Phase 1/2 reports, audits, methodology, data dictionary, coverage and quality notes.
-- `src/poweriq/` — collectors, parsers, validation, storage models/migrations scaffolding.
-- `scripts/fetch_tgsldc_range.py` — fetch + parse + validate TGSLDC range, write JSON report to `data/reports/`.
+- `research/` — Phase reports, audits, EDA, forecasting methodology/results, and verification notes.
+- `docs/academic_handover/` — Academic report handover guides and documentation index (start at `PROJECT_HANDOVER_GUIDE.md`).
+- `src/poweriq/` — collectors, parsers, validation, storage, API, and forecasting code.
+- `scripts/` — data fetch/ingestion/refresh utilities (see README sections below).
+- `frontend/` — React + TypeScript + Vite dashboard.
 - `data/raw/`, `data/processed/`, `data/reports/` — local data artifacts (gitignored).
 - `migrations/` — Alembic migrations (PostgreSQL).
 
@@ -74,4 +76,4 @@ PYTHONPATH=src pytest -v
 - Forecasts are one-day-ahead estimates from a committed Lasso pipeline; target date is `latest actual observation date + 1 day`. See `research/forecasting/PHASE_11_2_LIVE_DATA_REFRESH.md`.
 
 ## Notes
-Forecasting API and React dashboard exist for research/demo use. Includes a separate **monthly total forecast** (`GET /api/v1/forecast/monthly`, Seasonal Naive lag-12 over complete months) in addition to the daily next-day Lasso forecast. Do not treat forecasts as real-time operations or replace documented models without following project evaluation workflow.
+Forecasting API and React dashboard exist for research/demo use. Includes a separate **monthly total forecast** (`GET /api/v1/forecast/monthly`, Seasonal Naive lag-12 over complete months) in addition to the daily next-day Lasso forecast. For academic/report writing guidance, see `docs/academic_handover/` (start with `PROJECT_HANDOVER_GUIDE.md`). Do not treat forecasts as real-time operations or replace documented models without following the project evaluation workflow.
