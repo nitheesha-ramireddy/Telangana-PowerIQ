@@ -90,6 +90,24 @@ export interface AvailabilityResponse {
   data_source_identifier: string;
 }
 
+export interface MonthlyForecastResponse {
+  forecast_month: string;
+  forecast_year: number;
+  forecast_month_num: number;
+  forecast_origin_date: string;
+  latest_complete_historical_month: string;
+  latest_actual_daily_observation_date: string | null;
+  predicted_monthly_energy_consumption_mu: number;
+  unit: string;
+  model_name: string;
+  model_configuration: string;
+  forecast_horizon: string;
+  forecast_generated_at_ist: string;
+  data_coverage_note: string;
+  partial_current_month_info: Record<string, unknown>;
+  limitations: string[];
+}
+
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) {
@@ -125,4 +143,5 @@ export const api = {
     return fetchJson<YearlyResponse>(`/api/v1/analytics/energy/yearly${qs ? `?${qs}` : ''}`);
   },
   availability: () => fetchJson<AvailabilityResponse>('/api/v1/analytics/energy/availability'),
+  monthlyForecast: () => fetchJson<MonthlyForecastResponse>('/api/v1/forecast/monthly'),
 };

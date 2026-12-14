@@ -9,6 +9,7 @@ import {
   type DailyResponse,
   type LatestForecastResponse,
   type ModelInfoResponse,
+  type MonthlyForecastResponse,
   type MonthlyResponse,
   type YearlyResponse,
 } from './lib/api';
@@ -23,6 +24,7 @@ export default function App() {
   const [availability, setAvailability] = useState<AvailabilityResponse | null>(null);
   const [latestForecast, setLatestForecast] = useState<LatestForecastResponse | null>(null);
   const [modelInfo, setModelInfo] = useState<ModelInfoResponse | null>(null);
+  const [monthlyForecast, setMonthlyForecast] = useState<MonthlyForecastResponse | null>(null);
   const [daily, setDaily] = useState<DailyResponse | null>(null);
   const [monthly, setMonthly] = useState<MonthlyResponse | null>(null);
   const [yearly, setYearly] = useState<YearlyResponse | null>(null);
@@ -39,12 +41,13 @@ export default function App() {
       setLoading(true);
       setError(null);
       try {
-        const [avail, fc, mi, mon, yr] = await Promise.all([
+        const [avail, fc, mi, mon, yr, mfc] = await Promise.all([
           api.availability(),
           api.latestForecast(),
           api.modelInfo(),
           api.monthly(),
           api.yearly(),
+          api.monthlyForecast(),
         ]);
         if (cancelled) return;
         setAvailability(avail);
@@ -52,6 +55,7 @@ export default function App() {
         setModelInfo(mi);
         setMonthly(mon);
         setYearly(yr);
+        setMonthlyForecast(mfc);
         const end = avail.last_available_date || fc?.latest_actual_observation_date || '';
         const start = end ? (() => { const d = new Date(end); d.setDate(d.getDate() - 89); return d.toISOString().slice(0,10); })() : '';
         setDailyStart(start);
@@ -85,16 +89,18 @@ export default function App() {
     setRefreshing(true);
     setError(null);
     try {
-      const [avail, fc, mon, yr] = await Promise.all([
+      const [avail, fc, mon, yr, mfc] = await Promise.all([
         api.availability(),
         api.latestForecast(),
         api.monthly(),
         api.yearly(),
+        api.monthlyForecast(),
       ]);
       setAvailability(avail);
       setLatestForecast(fc);
       setMonthly(mon);
       setYearly(yr);
+      setMonthlyForecast(mfc);
       const end = avail.last_available_date || fc?.latest_actual_observation_date || dailyEnd;
       const start = dailyStart || (end ? (() => { const d = new Date(end); d.setDate(d.getDate() - 89); return d.toISOString().slice(0,10); })() : '');
       if (start && end) {
@@ -254,6 +260,30 @@ export default function App() {
               <p style={{marginTop:8, fontSize:'0.85rem', color:'var(--warning)'}}>This is a model estimate, not an observed measurement. A forecast generated today targets the day after the latest available actual observation.</p>
             </>
           ) : <p className="status-msg">No forecast available.</p>}
+        </div>
+      </section>
+
+      <section className="section" aria-label="Monthly energy forecast">
+        <h2 className="section-title">Monthly Energy Forecast</h2>
+        <div className="panel forecast-highlight">
+          {monthlyForecast ? (
+            <>
+              <p><strong>Forecast month:</strong> {monthlyForecast.forecast_month}</p>
+              <p><strong>Predicted total consumption (MU/month):</strong> {formatNum(monthlyForecast.predicted_monthly_energy_consumption_mu)}</p>
+              <p><strong>Latest complete historical month:</strong> {monthlyForecast.latest_complete_historical_month}</p>
+              <p><strong>Latest actual daily observation date:</strong> {monthlyForecast.latest_actual_daily_observation_date || 'Unavailable'}</p>
+              <p><strong>Model:</strong> {monthlyForecast.model_name}</p>
+              <p><strong>Configuration:</strong> {monthlyForecast.model_configuration}</p>
+              <p><strong>Forecast generated (IST):</strong> {monthlyForecast.forecast_generated_at_ist}</p>
+              <p style={{marginTop:12, fontSize:'0.85rem', color:'var(--text-muted)'}}>{monthlyForecast.data_coverage_note}</p>
+              {monthlyForecast.limitations && monthlyForecast.limitations.length > 0 && (
+                <ul style={{marginTop:8, fontSize:'0.85rem', color:'var(--text-muted)'}}>
+                  {monthlyForecast.limitations.map((lim, i) => <li key={i}>{lim}</li>)}
+                </ul>
+              )}
+              <p style={{marginTop:8, fontSize:'0.85rem', color:'var(--warning)'}}>This predicts a monthly total (MU for the month), not daily values. Do not confuse with daily forecasts.</p>
+            </>
+          ) : <p className="status-msg">No monthly forecast available.</p>}
         </div>
       </section>
 

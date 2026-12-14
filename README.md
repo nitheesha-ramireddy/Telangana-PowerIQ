@@ -74,4 +74,4 @@ PYTHONPATH=src pytest -v
 - Forecasts are one-day-ahead estimates from a committed Lasso pipeline; target date is `latest actual observation date + 1 day`. See `research/forecasting/PHASE_11_2_LIVE_DATA_REFRESH.md`.
 
 ## Notes
-Forecasting API and React dashboard exist for research/demo use. Do not treat forecasts as real-time operations or replace the documented model without following project evaluation workflow.
+Forecasting API and React dashboard exist for research/demo use. Includes a separate **monthly total forecast** (`GET /api/v1/forecast/monthly`, Seasonal Naive lag-12 over complete months) in addition to the daily next-day Lasso forecast. Do not treat forecasts as real-time operations or replace documented models without following project evaluation workflow.
