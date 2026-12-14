@@ -135,3 +135,36 @@ If no new TGSLDC data exists, report “no new source observations available” 
 - Forecast requires sufficient historical lags/rolling windows in DB; large gaps can cause 422 until data coverage is adequate.
 - No automatic scheduled refresh in this phase (manual CLI).
 - `refresh_tgsldc_data.py` downloads each requested period once per run: it performs a single download/parse/validate pass, uses that result for summary and (on real ingest) passes it into `ingest_tgsldc_range` to persist without re-downloading.
+
+## 12) Verification addendum (Phase 11.2.1, 2026-12-14)
+
+### Download-once behavior
+- `scripts/refresh_tgsldc_data.py` performs a single download/parse/validate for the requested range, then reuses the result for dry-run summary and for real ingest (passed into `ingest_tgsldc_range`) to avoid a second download. `src/poweriq/storage/ingest_tgsldc.py` supports optional preloaded `download_meta`, `parsed_rows`, and `validation`.
+
+### Dry-run verification (real DB, no writes)
+- Command (example): `PYTHONPATH=src python scripts/refresh_tgsldc_data.py --from 2026-12-08 --to 2026-12-10 --dry-run` (with `.env`/`DATABASE_URL` set).
+- Observed: single download of the XLSX for the range, parse/validation completed, planned **0** new metric-observations and **45** skipped (already present), latest `energy_met` unchanged, report written under `data/reports/` (temporary; not committed), **no DB writes**.
+
+### Controlled live refresh (idempotent)
+- Command: same range `--from 2026-12-08 --to 2026-12-10` (real ingest, single download path).
+- Observed: ingest status `success`, `accepted_inserts_attempted == 0`, latest `energy_met` remained **2026-12-10**. No historical rows modified (idempotent via existing unique constraints). Temporary report file removed after verification (not committed).
+
+### Live API verification (real backend + PostgreSQL)
+- Started FastAPI with real `.env`/DB, called `GET /api/v1/forecast/latest`:
+  - `latest_actual_observation_date`: `2026-12-10`
+  - `forecast_origin_date`: `2026-12-10`
+  - `forecast_date`: `2026-12-11` (origin + 1 day)
+  - `forecast_generated_at_ist`: present (Asia/Kolkata ISO timestamp)
+  - `data_freshness_status`: `delayed`
+  - `data_freshness_detail`: explains latest is 2026-12-10 vs IST today at verification time (stale relative to “recent” rule)
+- Called `GET /api/v1/analytics/energy/availability`: `last_available_date` `2026-12-10`, missing calendar dates include `2022-02-14`, `2022-07-23` (unchanged).
+
+### Frontend
+- `npm test` and `npm run build` pass with updated forecast UI (latest actual/origin/target/generated IST, freshness, Refresh). Full interactive browser walkthrough not re-recorded in this addendum beyond automated checks; recommended manual verification: run backend+frontend, confirm panels and Refresh refetch.
+
+### What was verified vs mocked
+- **Verified against real TGSLDC + real PostgreSQL (local):** dry-run behavior on a real range, controlled idempotent refresh (no new inserts, single download), live `/api/v1/forecast/latest` and `/api/v1/analytics/energy/availability` responses from real DB/model files.
+- **Mocked/automated only:** unit/integration test suites (backend/frontend) use mocks/fixtures as designed; no new TGSLDC rows were introduced by verification other than an IngestionRun record from the controlled refresh attempt context? (the controlled run inserted 0 metric rows; it may have created/updated run bookkeeping per existing ingest behavior — historical `electricity_observations` values/dates were not changed.)
+
+### Unavailable source / stale data notes
+- If TGSLDC download fails, `refresh_tgsldc_data.py`/ingest will error and report failure (no partial silent success). Stale data is surfaced via `data_freshness_status='delayed'` and detail in forecast API/UI.
