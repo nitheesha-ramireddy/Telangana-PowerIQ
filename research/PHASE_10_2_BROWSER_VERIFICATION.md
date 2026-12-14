@@ -40,3 +40,7 @@
 - `cd frontend && npm run build` → success
 - `PYTHONPATH=src .venv/bin/python -m pytest -v` → 59 passed, 1 skipped, 2 warnings
 - `git diff --check` → clean
+
+## 10. Addendum (2026-12-14, post-investigation)
+- A follow-up live API investigation found that forecast/latest and analytics endpoints returned HTTP 500 in a fresh uvicorn start because `DATABASE_URL` was not loaded into the process environment from `.env`. Forecast/health and forecast/model worked because they do not require DB access.
+- Fix: load `.env` from repo root in `src/poweriq/api/main.py` (best-effort). After restart, all checked endpoints (`/api/v1/forecast/health`, `/latest`, `/model`, `/api/v1/analytics/energy/availability|monthly|yearly`) returned HTTP 200 with expected payload shapes in local verification. See `research/PHASE_10_2_LIVE_API_FAILURE_INVESTIGATION.md` for full details.

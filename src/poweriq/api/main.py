@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI
+from dotenv import load_dotenv
 
 from poweriq.api.routes.analytics import router as analytics_router
 from poweriq.api.routes.forecast import router as forecast_router
+
+# Load .env from repository root (best-effort; no-op if missing)
+_repo_root = Path(__file__).resolve().parents[3]
+load_dotenv(_repo_root / ".env")
 
 
 def create_app() -> FastAPI:
