@@ -1,0 +1,3 @@
+model,n_estimators,max_depth,min_samples_leaf,max_features,MAE,RMSE,WAPE,n,learning_rate,max_iter,max_leaf_nodes,l2_regularization
+RandomForest_best,200.0,10,5,1.0,15.25912917543052,20.56962932095809,5.539563403902674,344,,,,
+HistGB_best,,,10,,17.367495224633046,23.38629950688104,6.304969297903416,344,0.03,200.0,15.0,0.0
