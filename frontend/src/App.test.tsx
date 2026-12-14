@@ -28,9 +28,18 @@ describe('App', () => {
       data_source_identifier: 'tgslcc_psp',
     });
     (api.api.latestForecast as any).mockResolvedValue({
-      forecast_date: '2026-12-11', forecast_origin_date: '2026-12-10',
-      predicted_energy_consumption_mu: 254.38, unit: 'MU', model_name: 'Lasso',
-      model_version_or_config: 'alpha=0.001', forecast_horizon: '1 day', data_availability_note: 'note',
+      latest_actual_observation_date: '2026-12-10',
+      forecast_origin_date: '2026-12-10',
+      forecast_date: '2026-12-11',
+      forecast_generated_at_ist: '2026-12-14T10:00:00+05:30',
+      predicted_energy_consumption_mu: 254.38,
+      unit: 'MU',
+      model_name: 'Lasso',
+      model_version_or_config: 'alpha=0.001',
+      forecast_horizon: '1 day',
+      data_availability_note: 'note',
+      data_freshness_status: 'fresh',
+      data_freshness_detail: 'Latest actual observation is recent.',
     });
     (api.api.modelInfo as any).mockResolvedValue({
       model_family: 'ML', algorithm: 'Lasso', selected_alpha: 0.001,

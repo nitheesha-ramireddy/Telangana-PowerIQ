@@ -7,14 +7,18 @@ export interface HealthResponse {
 }
 
 export interface LatestForecastResponse {
-  forecast_date: string;
+  latest_actual_observation_date: string;
   forecast_origin_date: string;
+  forecast_date: string;
+  forecast_generated_at_ist: string;
   predicted_energy_consumption_mu: number;
   unit: string;
   model_name: string;
   model_version_or_config: string;
   forecast_horizon: string;
   data_availability_note: string;
+  data_freshness_status: 'fresh' | 'delayed' | 'unavailable' | string;
+  data_freshness_detail: string;
 }
 
 export interface ModelInfoResponse {

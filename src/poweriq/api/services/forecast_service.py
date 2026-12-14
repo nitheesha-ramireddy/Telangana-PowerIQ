@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import joblib
 import numpy as np
@@ -15,17 +16,23 @@ from poweriq.forecasting.data import load_energy_met_state_series
 from poweriq.forecasting.features import build_features_for_prediction
 from poweriq.storage.db import SessionLocal, get_engine
 
+TZ_ASIA_KOLKATA = ZoneInfo("Asia/Kolkata")
+
 
 @dataclass
 class ForecastResult:
-    forecast_date: date
+    latest_actual_observation_date: date
     forecast_origin_date: date
+    forecast_date: date
+    forecast_generated_at_ist: str
+    forecast_horizon: str
     predicted_value_mu: float
     unit: str
     model_name: str
     model_version_or_config: str
-    forecast_horizon: str
     data_availability_note: str
+    data_freshness_status: str
+    data_freshness_detail: str
 
 
 class ForecastService:
@@ -85,6 +92,26 @@ class ForecastService:
             "metadata": meta,
         }
 
+    @staticmethod
+    def _compute_freshness(latest_obs_date: date) -> tuple[str, str]:
+        """Explicit rule (Asia/Kolkata): fresh if latest_obs >= today_ist-1 day; delayed if older."""
+        today_ist = datetime.now(TZ_ASIA_KOLKATA).date()
+        delta_days = (today_ist - latest_obs_date).days
+        if delta_days <= 1:
+            return (
+                "fresh",
+                f"Latest actual observation is {latest_obs_date.isoformat()} (IST today {today_ist.isoformat()}); within expected recency.",
+            )
+        if delta_days == 2:
+            return (
+                "delayed",
+                f"Latest actual observation is {latest_obs_date.isoformat()} (IST today {today_ist.isoformat()}), about {delta_days} day(s) behind expected recent availability.",
+            )
+        return (
+            "delayed",
+            f"Latest actual observation is {latest_obs_date.isoformat()} (IST today {today_ist.isoformat()}), {delta_days} day(s) old; source data may be delayed.",
+        )
+
     def forecast_latest(self) -> ForecastResult:
         pipe, meta = self._load_model()
         engine = get_engine()
@@ -103,7 +130,6 @@ class ForecastService:
         except ValueError as e:
             raise ValueError(f"Cannot build features for target {target_date.isoformat()}: {e}") from e
         features = built["features"]
-        # validate feature order/names against metadata
         expected_cols = meta.get("feature_columns_in_order", [])
         missing = [c for c in expected_cols if c not in features]
         if missing:
@@ -112,13 +138,19 @@ class ForecastService:
         pred = float(pipe.predict(X)[0])
         if not np.isfinite(pred):
             raise ValueError("Model produced non-finite prediction")
+        generated_at = datetime.now(TZ_ASIA_KOLKATA).isoformat()
+        freshness_status, freshness_detail = self._compute_freshness(max_obs_date)
         return ForecastResult(
-            forecast_date=target_date,
+            latest_actual_observation_date=max_obs_date,
             forecast_origin_date=built["forecast_origin_date"],
+            forecast_date=target_date,
+            forecast_generated_at_ist=generated_at,
+            forecast_horizon="1 calendar day ahead (target = latest actual observation date + 1 day)",
             predicted_value_mu=pred,
             unit="MU",
             model_name=meta.get("model_type", "Lasso Pipeline"),
             model_version_or_config=f"alpha={meta.get('alpha', 0.001)}",
-            forecast_horizon="1 calendar day ahead",
-            data_availability_note=f"Used observed data up to {max_obs_date.isoformat()}; required lags/rolling windows checked (no imputation).",
+            data_availability_note=f"Used observed data up to {max_obs_date.isoformat()}; required lags/rolling windows checked (no imputation). Forecast target depends on the latest available actual observation.",
+            data_freshness_status=freshness_status,
+            data_freshness_detail=freshness_detail,
         )
