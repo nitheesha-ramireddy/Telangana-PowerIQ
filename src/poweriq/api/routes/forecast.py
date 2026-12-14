@@ -1,0 +1,95 @@
+"""Forecast API routes (v1)."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from poweriq.api.services.forecast_service import ForecastService
+
+
+router = APIRouter(prefix="/api/v1/forecast", tags=["forecast"])
+_service = ForecastService()
+
+
+class HealthResponse(BaseModel):
+    status: str
+    model_loaded: bool
+    model_name: str | None
+    target_metric: str
+    target_unit: str
+
+
+class LatestForecastResponse(BaseModel):
+    forecast_date: str
+    forecast_origin_date: str
+    predicted_energy_consumption_mu: float
+    unit: str
+    model_name: str
+    model_version_or_config: str
+    forecast_horizon: str
+    data_availability_note: str
+
+
+class ModelInfoResponse(BaseModel):
+    model_family: str
+    algorithm: str
+    selected_alpha: float | None
+    target_metric: str
+    target_unit: str
+    training_date_range: dict
+    feature_count: int
+    forecast_horizon: str
+    evaluation_metrics_note: str
+
+
+@router.get("/health", response_model=HealthResponse)
+def health():
+    h = _service.health()
+    if h.get("status") != "ok":
+        # still return 200 with degraded status? Or 503. Better 200 with status field, but also note; user wants availability info.
+        return h
+    return h
+
+
+@router.get("/latest", response_model=LatestForecastResponse)
+def latest_forecast():
+    try:
+        res = _service.forecast_latest()
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail="Model artifact unavailable") from e
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)[:500]) from e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Internal forecast error") from e
+    return LatestForecastResponse(
+        forecast_date=res.forecast_date.isoformat(),
+        forecast_origin_date=res.forecast_origin_date.isoformat(),
+        predicted_energy_consumption_mu=res.predicted_value_mu,
+        unit=res.unit,
+        model_name=res.model_name,
+        model_version_or_config=res.model_version_or_config,
+        forecast_horizon=res.forecast_horizon,
+        data_availability_note=res.data_availability_note,
+    )
+
+
+@router.get("/model", response_model=ModelInfoResponse)
+def model_info():
+    try:
+        info = _service.model_info()
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail="Model artifact unavailable") from e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Internal error") from e
+    return ModelInfoResponse(
+        model_family=info["model_family"],
+        algorithm=info["algorithm"],
+        selected_alpha=info.get("selected_alpha"),
+        target_metric=info["target_metric"],
+        target_unit=info["target_unit"],
+        training_date_range=info.get("training_date_range", {}),
+        feature_count=info.get("feature_count", 0),
+        forecast_horizon=info.get("forecast_horizon", ""),
+        evaluation_metrics_note=info.get("evaluation_metrics_note", ""),
+    )

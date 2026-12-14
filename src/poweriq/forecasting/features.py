@@ -151,3 +151,59 @@ def build_feature_rows(obs: dict[date, float], splits: dict[str, tuple[date, dat
         t += timedelta(days=1)
 
     return rows
+
+
+def build_features_for_prediction(obs: dict, target_date: date) -> dict:
+    """Build feature dict for a single target_date (prediction time). No imputation; all required calendar dates must exist in obs."""
+    if not obs:
+        raise ValueError("obs is empty")
+    min_obs_date = min(obs.keys())
+    origin = target_date - timedelta(days=1)
+    if origin not in obs:
+        raise ValueError(f"forecast origin {origin.isoformat()} not in observed data")
+    reasons: list[str] = []
+    lag_vals: dict[str, float] = {}
+    for lag in LAG_DAYS:
+        dlag = target_date - timedelta(days=lag)
+        if dlag not in obs:
+            reasons.append(f"missing lag_{lag} date {dlag.isoformat()}")
+        else:
+            lag_vals[f"lag_{lag}"] = float(obs[dlag])
+    roll_means: dict[str, float] = {}
+    for w in ROLLING_WINDOWS:
+        window_dates = [target_date - timedelta(days=i) for i in range(w, 0, -1)]
+        missing = [d for d in window_dates if d not in obs]
+        if missing:
+            reasons.append(f"rolling_mean_{w} missing {len(missing)} dates (e.g. {missing[0].isoformat()})")
+        else:
+            vals = [obs[d] for d in window_dates]
+            roll_means[f"rolling_mean_{w}"] = float(sum(vals) / len(vals))
+    roll_stds: dict[str, float] = {}
+    for w in ROLLING_STD_WINDOWS:
+        window_dates = [target_date - timedelta(days=i) for i in range(w, 0, -1)]
+        missing = [d for d in window_dates if d not in obs]
+        if missing:
+            reasons.append(f"rolling_std_{w} missing {len(missing)} dates")
+        else:
+            vals = np.array([obs[d] for d in window_dates], dtype=float)
+            roll_stds[f"rolling_std_{w}"] = float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0
+    if reasons:
+        raise ValueError("; ".join(reasons))
+    dow = target_date.weekday()
+    dom = target_date.day
+    month = target_date.month
+    quarter = (month - 1) // 3 + 1
+    doy = target_date.timetuple().tm_yday
+    is_weekend = 1 if dow >= 5 else 0
+    dow_sin, dow_cos = _cyclical_encode(dow, 7)
+    month_sin, month_cos = _cyclical_encode(month - 1, 12)
+    doy_sin, doy_cos = _cyclical_encode(doy - 1, 366)
+    time_index = (target_date - min_obs_date).days
+    features = {
+        **lag_vals, **roll_means, **roll_stds,
+        "dow": dow, "dow_sin": dow_sin, "dow_cos": dow_cos,
+        "dom": dom, "month": month, "month_sin": month_sin, "month_cos": month_cos,
+        "quarter": quarter, "doy": doy, "doy_sin": doy_sin, "doy_cos": doy_cos,
+        "is_weekend": is_weekend, "time_index": time_index,
+    }
+    return {"forecast_origin_date": origin, "target_date": target_date, "features": features}
