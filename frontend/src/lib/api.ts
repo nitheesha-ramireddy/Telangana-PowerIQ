@@ -166,10 +166,34 @@ async function fetchJson<T>(url: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+export interface RefreshResponse {
+  status: string;
+  message: string;
+  requested_from: string;
+  requested_to: string;
+  latest_energy_met_before: string | null;
+  latest_energy_met_after: string | null;
+  rows_parsed: number;
+  accepted_inserts_attempted: number;
+  missing_dates_in_source: string[];
+  validation_issues?: unknown[];
+  dry_run: boolean;
+}
+
+async function postJson<T>(url: string): Promise<T> {
+  const res = await fetch(url, { method: 'POST' });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`API ${res.status}: ${text.slice(0, 200)}`);
+  }
+  return res.json() as Promise<T>;
+}
+
 export const api = {
   health: () => fetchJson<HealthResponse>('/api/v1/forecast/health'),
   latestForecast: () => fetchJson<LatestForecastResponse>('/api/v1/forecast/latest'),
   modelInfo: () => fetchJson<ModelInfoResponse>('/api/v1/forecast/model'),
+  refreshTgsldc: () => postJson<RefreshResponse>('/api/v1/forecast/refresh'),
   daily: (start?: string, end?: string) => {
     const params = new URLSearchParams();
     if (start) params.set('start_date', start);

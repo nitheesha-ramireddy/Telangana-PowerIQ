@@ -13,6 +13,7 @@ vi.mock('./lib/api', () => ({
     yearly: vi.fn(),
     monthlyForecast: vi.fn(),
     districtConnectionProfile: vi.fn(),
+    refreshTgsldc: vi.fn(),
   },
 }));
 
@@ -128,6 +129,19 @@ function mockBaseApi() {
     limitations: ['lim'],
   });
   (api.api.districtConnectionProfile as any).mockResolvedValue(districtProfileResponse);
+  (api.api.refreshTgsldc as any).mockResolvedValue({
+    status: 'success',
+    message: 'Refresh completed.',
+    requested_from: '2026-12-14',
+    requested_to: '2026-12-15',
+    latest_energy_met_before: '2026-12-13',
+    latest_energy_met_after: '2026-12-14',
+    rows_parsed: 1,
+    accepted_inserts_attempted: 15,
+    missing_dates_in_source: ['2026-12-15'],
+    validation_issues: [],
+    dry_run: false,
+  });
 }
 
 describe('App', () => {
@@ -215,3 +229,50 @@ describe('App', () => {
     });
   });
 });
+
+  it('refresh triggers backend refresh and reloads latest forecast (no stale date)', async () => {
+    mockBaseApi();
+    // first load shows old forecast
+    (api.api.latestForecast as any).mockResolvedValueOnce({
+      latest_actual_observation_date: '2026-12-13',
+      forecast_origin_date: '2026-12-13',
+      forecast_date: '2026-12-14',
+      forecast_generated_at_ist: '2026-12-14T10:00:00+05:30',
+      predicted_energy_consumption_mu: 250.0,
+      unit: 'MU',
+      model_name: 'Lasso',
+      model_version_or_config: 'alpha=0.001',
+      forecast_horizon: '1 day',
+      data_availability_note: 'note',
+      data_freshness_status: 'delayed',
+      data_freshness_detail: 'old',
+    });
+    // after refresh it should load updated forecast
+    (api.api.latestForecast as any).mockResolvedValue({
+      latest_actual_observation_date: '2026-12-14',
+      forecast_origin_date: '2026-12-14',
+      forecast_date: '2026-12-15',
+      forecast_generated_at_ist: '2026-12-15T10:00:00+05:30',
+      predicted_energy_consumption_mu: 261.92,
+      unit: 'MU',
+      model_name: 'Lasso',
+      model_version_or_config: 'alpha=0.001',
+      forecast_horizon: '1 day',
+      data_availability_note: 'note',
+      data_freshness_status: 'fresh',
+      data_freshness_detail: 'new',
+    });
+
+    render(<App />);
+    await waitFor(() => expect(screen.getByText('Telangana PowerIQ')).toBeInTheDocument());
+    expect(screen.getAllByText(/2026-12-14/).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /Refresh/i }));
+
+    await waitFor(() => {
+      expect((api.api.refreshTgsldc as any)).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(screen.getAllByText(/2026-12-15/).length).toBeGreaterThan(0);
+    });
+  });

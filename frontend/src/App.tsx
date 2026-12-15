@@ -12,6 +12,7 @@ import {
   type ModelInfoResponse,
   type MonthlyForecastResponse,
   type MonthlyResponse,
+  type RefreshResponse,
   type YearlyResponse,
 } from './lib/api';
 import './styles.css';
@@ -86,6 +87,7 @@ export default function App() {
   const [dailyLoading, setDailyLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshMessage, setRefreshMessage] = useState<string | null>(null);
   const [activeView, setActiveView] = useState<View>('overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -144,7 +146,17 @@ export default function App() {
   async function refreshAll() {
     setRefreshing(true);
     setError(null);
+    setRefreshMessage(null);
     try {
+      // Trigger backend ingestion/refresh first (safe + idempotent), then reload.
+      try {
+        const r: RefreshResponse = await api.refreshTgsldc();
+        setRefreshMessage(r.message || 'Refresh completed.');
+      } catch (e: unknown) {
+        // Keep going: reload what the API currently has, but surface refresh failure.
+        setRefreshMessage(e instanceof Error ? `Refresh failed: ${e.message}` : 'Refresh failed.');
+      }
+
       const [avail, fc, mon, yr, mfc] = await Promise.all([
         api.availability(), api.latestForecast(), api.monthly(), api.yearly(), api.monthlyForecast(),
       ]);
@@ -268,6 +280,7 @@ export default function App() {
 
         <div className="content-wrap">
           {error && <div className="inline-error" role="alert"><strong>Data update failed</strong><span>{error}</span></div>}
+          {refreshMessage && <div className="inline-error" role="status" style={{ borderLeftColor: '#5aa2ff' }}><strong>Refresh</strong><span>{refreshMessage}</span></div>}
 
           {activeView === 'overview' && (
             <>
