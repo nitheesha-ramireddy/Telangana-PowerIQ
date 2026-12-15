@@ -7,6 +7,7 @@ import {
   api,
   type AvailabilityResponse,
   type DailyResponse,
+  type DistrictConnectionProfileResponse,
   type LatestForecastResponse,
   type ModelInfoResponse,
   type MonthlyForecastResponse,
@@ -15,7 +16,7 @@ import {
 } from './lib/api';
 import './styles.css';
 
-type View = 'overview' | 'daily' | 'monthly' | 'forecasting';
+type View = 'overview' | 'daily' | 'monthly' | 'district-profile' | 'forecasting';
 
 function formatNum(n: number | null | undefined, digits = 2): string {
   if (n === null || n === undefined || Number.isNaN(n)) return '—';
@@ -35,6 +36,7 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
     menu: <path d="M4 6h16M4 12h16M4 18h16" />,
     close: <path d="M6 6l12 12M18 6L6 18" />,
     chevron: <path d="M9 18l6-6-6-6" />,
+    district: <><path d="M12 2l7 3v5c0 5-3 7.5-7 9-4-1.5-7-4-7-9V5l7-3z" /><path d="M9 12l2 2 4-5" /></>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
@@ -43,6 +45,7 @@ const navItems: { id: View; label: string; icon: string }[] = [
   { id: 'overview', label: 'Overview', icon: 'grid' },
   { id: 'daily', label: 'Daily Analytics', icon: 'chart' },
   { id: 'monthly', label: 'Monthly Analytics', icon: 'calendar' },
+  { id: 'district-profile', label: 'District Profiles', icon: 'district' },
   { id: 'forecasting', label: 'Forecasting', icon: 'forecast' },
 ];
 
@@ -89,6 +92,10 @@ export default function App() {
   const [dailyStart, setDailyStart] = useState('');
   const [dailyEnd, setDailyEnd] = useState('');
   const [selectedYear, setSelectedYear] = useState('');
+  const [districtProfile, setDistrictProfile] = useState<DistrictConnectionProfileResponse | null>(null);
+  const [districtLoading, setDistrictLoading] = useState(false);
+  const [districtError, setDistrictError] = useState<string | null>(null);
+  const [selectedDistrict, setSelectedDistrict] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -176,7 +183,33 @@ export default function App() {
   const comparisonYear = selectedYear || (years.length ? years[years.length - 1] : '');
   const monthlyChartData = useMemo(() => monthly?.months.filter(m => !comparisonYear || m.month.startsWith(comparisonYear)) ?? [], [monthly, comparisonYear]);
   const partialMonth = monthlyForecast?.partial_current_month_info as { observed_days?: number; expected_days?: number; note?: string } | undefined;
-  const pageTitle = activeView === 'overview' ? 'Overview' : activeView === 'daily' ? 'Daily Energy Analytics' : activeView === 'monthly' ? 'Monthly & Yearly Analytics' : 'Forecasting';
+  const pageTitle = activeView === 'overview' ? 'Overview'
+    : activeView === 'daily' ? 'Daily Energy Analytics'
+    : activeView === 'monthly' ? 'Monthly & Yearly Analytics'
+    : activeView === 'district-profile' ? 'District Profiles'
+    : 'Forecasting';
+
+  async function loadDistrictProfile() {
+    setDistrictLoading(true);
+    setDistrictError(null);
+    try {
+      const data = await api.districtConnectionProfile('2023-24');
+      setDistrictProfile(data);
+      if (!selectedDistrict && data.rows.length) {
+        setSelectedDistrict(data.rows[0].source_district_name);
+      }
+    } catch (e: unknown) {
+      setDistrictError(e instanceof Error ? e.message : 'Failed to load district profile');
+    } finally {
+      setDistrictLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (activeView === 'district-profile' && !districtProfile && !districtLoading && !districtError) {
+      void loadDistrictProfile();
+    }
+  }, [activeView, districtProfile, districtLoading, districtError]);
 
   function navigate(view: View) {
     setActiveView(view);
@@ -338,6 +371,142 @@ export default function App() {
               </section>
             </>
           )}
+
+          {activeView === 'district-profile' && (() => {
+            const rows = districtProfile?.rows ?? [];
+            const selected = rows.find(r => r.source_district_name === selectedDistrict) ?? rows[0] ?? null;
+            const chartData = rows.map(r => ({
+              name: r.source_district_name,
+              domestic: r.domestic_pct,
+              agricultural: r.agricultural_pct,
+              industrial_other: r.industrial_other_pct,
+              isMerged: r.is_merged_source_row,
+            }));
+            return (
+            <>
+              <PageHeading title="District Connection Profiles" subtitle="District-wise share of electrical connections by sector (official profile data, not electricity consumption)." />
+              <div className="district-disclaimer" role="note">
+                <strong>Profile data only.</strong> These figures represent the distribution of electrical connections, not electricity consumption (MU/kWh) or demand (MW). Source: Telangana Socio-Economic Outlook 2024, Fig 4.1 (2023-24).
+              </div>
+
+              {districtLoading && <div className="panel"><div className="chart-skeleton" /><p className="context-note">Loading district profile data…</p></div>}
+              {districtError && !districtLoading && (
+                <div className="panel"><div className="error-state compact-error"><strong>District profile unavailable</strong><p>{districtError}</p><button className="button primary" onClick={() => { setDistrictError(null); void loadDistrictProfile(); }}>Retry</button></div></div>
+              )}
+              {!districtLoading && !districtError && !districtProfile && (
+                <div className="panel"><div className="empty-state">No district profile data available.</div></div>
+              )}
+
+              {districtProfile && !districtLoading && (
+                <>
+                  <div className="kpi-grid district-kpi-grid">
+                    <KpiCard label="Reporting Year" value={districtProfile.reporting_year} meta="Official SEO 2024 figure" icon="calendar" />
+                    <KpiCard label="Source Rows" value={String(districtProfile.coverage.source_row_count)} meta={`${districtProfile.coverage.official_districts_represented} districts represented`} icon="database" />
+                    <KpiCard label="Merged Rows" value={String(districtProfile.coverage.merged_row_count)} meta="Jayashankar* includes Mulugu" icon="grid" />
+                    <KpiCard label="Metric" value="Connections %" meta="Not consumption / not demand" icon="chart" accent />
+                  </div>
+
+                  <div className="district-main-grid">
+                    <section className="panel district-chart-panel">
+                      <div className="panel-heading">
+                        <div><h2>Sector Distribution by District</h2><p>Domestic, agricultural, and industrial & other connection shares (%)</p></div>
+                        <div className="district-legend"><span><i className="leg-dom" />Domestic</span><span><i className="leg-agri" />Agricultural</span><span><i className="leg-ind" />Industrial & other</span></div>
+                      </div>
+                      {chartData.length ? (
+                        <div className="chart-container district-chart">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={chartData} layout="vertical" margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
+                              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#233747" />
+                              <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: '#91a4b7' }} tickLine={false} axisLine={false} unit="%" />
+                              <YAxis type="category" dataKey="name" width={132} tick={{ fontSize: 10, fill: '#91a4b7' }} tickLine={false} axisLine={false} />
+                              <Tooltip content={({ active, payload, label }) => {
+                                if (!active || !payload?.length) return null;
+                                const row = rows.find(r => r.source_district_name === label);
+                                return (
+                                  <div className="chart-tooltip district-tooltip">
+                                    <span>{label}{row?.is_merged_source_row ? ' (merged source row)' : ''}</span>
+                                    {payload.map(p => <div key={String(p.name)}><strong>{p.name}: {formatNum(Number(p.value))}%</strong></div>)}
+                                    <small>Connection share (not consumption)</small>
+                                  </div>
+                                );
+                              }} cursor={{ fill: '#142433' }} />
+                              <Bar dataKey="domestic" stackId="a" fill="#10b981" name="Domestic" />
+                              <Bar dataKey="agricultural" stackId="a" fill="#22d3ee" name="Agricultural" />
+                              <Bar dataKey="industrial_other" stackId="a" fill="#f59e0b" name="Industrial & other" radius={[0, 3, 3, 0]} />
+                            </BarChart>
+                          </ResponsiveContainer>
+                        </div>
+                      ) : <div className="empty-state">No district profile rows available.</div>}
+                    </section>
+
+                    <aside className="panel district-detail-panel">
+                      <div className="panel-heading"><div><h2>District Detail</h2><p>Selected source row</p></div></div>
+                      <label className="district-select">District
+                        <select value={selected?.source_district_name ?? ''} onChange={e => setSelectedDistrict(e.target.value)}>
+                          {rows.map(r => <option key={r.source_district_name} value={r.source_district_name}>{r.source_district_name}</option>)}
+                        </select>
+                      </label>
+                      {selected ? (
+                        <div className="district-detail">
+                          <div className="district-detail-name">
+                            <strong>{selected.source_district_name}</strong>
+                            {selected.is_merged_source_row && <span className="merged-badge">Merged source row</span>}
+                          </div>
+                          <dl className="district-metrics">
+                            <div><dt>Domestic</dt><dd>{formatNum(selected.domestic_pct)}%</dd></div>
+                            <div><dt>Agricultural</dt><dd>{formatNum(selected.agricultural_pct)}%</dd></div>
+                            <div><dt>Industrial & other</dt><dd>{formatNum(selected.industrial_other_pct)}%</dd></div>
+                            <div><dt>Row sum</dt><dd>{formatNum(selected.row_sum_pct)}%</dd></div>
+                          </dl>
+                          {selected.is_merged_source_row && (
+                            <p className="merged-note"><strong>Jayashankar* includes Mulugu.</strong> {selected.merge_note} No separate Mulugu data row is shown because the source does not provide one.</p>
+                          )}
+                          {!selected.is_merged_source_row && selected.merge_note && <p className="merged-note">{selected.merge_note}</p>}
+                          <p className="context-note">Reporting year: {districtProfile.reporting_year}. Unit: % of electrical connections. Not electricity consumption (MU/kWh) or demand (MW).</p>
+                        </div>
+                      ) : <div className="empty-state">Select a district.</div>}
+                    </aside>
+                  </div>
+
+                  <section className="panel">
+                    <div className="panel-heading"><div><h2>District Data Table</h2><p>All source rows from the official 2023-24 figure</p></div></div>
+                    <div className="table-wrap">
+                      <table className="district-table">
+                        <thead><tr><th>Source district</th><th>Domestic %</th><th>Agricultural %</th><th>Industrial & other %</th><th>Sum %</th><th>Note</th></tr></thead>
+                        <tbody>
+                          {rows.map(r => (
+                            <tr key={r.source_district_name} className={r.source_district_name === selected?.source_district_name ? 'selected-row' : ''} onClick={() => setSelectedDistrict(r.source_district_name)}>
+                              <td>{r.source_district_name}{r.is_merged_source_row ? ' *' : ''}</td>
+                              <td>{formatNum(r.domestic_pct)}</td>
+                              <td>{formatNum(r.agricultural_pct)}</td>
+                              <td>{formatNum(r.industrial_other_pct)}</td>
+                              <td>{formatNum(r.row_sum_pct)}</td>
+                              <td>{r.is_merged_source_row ? 'Includes Mulugu (merged source row)' : '—'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="context-note">* Jayashankar* includes Mulugu per source footnote. No separate Mulugu record exists in the source figure. Values are electrical-connection distribution percentages, not consumption.</p>
+                  </section>
+
+                  <section className="panel source-panel">
+                    <div className="panel-heading"><div><h2>Source & Limitations</h2><p>Provenance for the displayed profile data</p></div></div>
+                    <dl className="source-meta">
+                      <div><dt>Publication</dt><dd>{districtProfile.source.publication}</dd></div>
+                      <div><dt>Figure</dt><dd>{districtProfile.source.figure}</dd></div>
+                      <div><dt>Reporting year</dt><dd>{districtProfile.reporting_year}</dd></div>
+                      <div><dt>Source URL</dt><dd><a href={districtProfile.source.source_url} target="_blank" rel="noreferrer">{districtProfile.source.source_url}</a></dd></div>
+                    </dl>
+                    <ul className="limitations-list">
+                      {districtProfile.limitations.map((l, i) => <li key={i}>{l}</li>)}
+                    </ul>
+                  </section>
+                </>
+              )}
+            </>
+            );
+          })()}
 
           {activeView === 'forecasting' && (
             <>

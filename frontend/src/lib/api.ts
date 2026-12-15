@@ -108,6 +108,55 @@ export interface MonthlyForecastResponse {
   limitations: string[];
 }
 
+export interface DistrictConnectionProfileRow {
+  source_district_name: string;
+  normalized_district_slug: string | null;
+  normalized_district_name: string | null;
+  mapping_status: string;
+  domestic_pct: number;
+  agricultural_pct: number;
+  industrial_other_pct: number;
+  row_sum_pct: number;
+  unit: string;
+  is_merged_source_row: boolean;
+  merged_districts: string[];
+  merge_note: string | null;
+  verification_status: string;
+  verification_notes?: string;
+}
+
+export interface DistrictConnectionProfileResponse {
+  reporting_year: string;
+  metric: {
+    name: string;
+    label: string;
+    definition: string;
+    unit: string;
+    value_semantics: string;
+  };
+  source: {
+    publication: string;
+    source_file: string;
+    source_url: string;
+    figure: string;
+    pdf_page_printed: string;
+    pdf_page_file: string;
+  };
+  verification: {
+    status: string;
+    report: string;
+    caveat: string;
+  };
+  coverage: {
+    source_row_count: number;
+    official_districts_represented: number;
+    merged_row_count: number;
+    missing_separate_rows: { official_district_name: string; reason: string }[];
+  };
+  limitations: string[];
+  rows: DistrictConnectionProfileRow[];
+}
+
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) {
@@ -144,4 +193,6 @@ export const api = {
   },
   availability: () => fetchJson<AvailabilityResponse>('/api/v1/analytics/energy/availability'),
   monthlyForecast: () => fetchJson<MonthlyForecastResponse>('/api/v1/forecast/monthly'),
+  districtConnectionProfile: (year = '2023-24') =>
+    fetchJson<DistrictConnectionProfileResponse>(`/api/v1/analytics/districts/connection-profile?reporting_year=${encodeURIComponent(year)}`),
 };

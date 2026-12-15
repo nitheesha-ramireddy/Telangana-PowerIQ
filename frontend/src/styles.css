@@ -232,6 +232,44 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .content-wrap { padding-inline: 22px; }
   .topbar { padding-inline: 22px; }
 }
+/* District Profiles */
+.district-disclaimer { margin-bottom: 16px; padding: 14px 16px; border: 1px solid rgba(245,158,11,.35); border-radius: 10px; background: rgba(245,158,11,.08); color: #f3e7c3; font-size: 13px; line-height: 1.6; }
+.district-disclaimer strong { color: #fbbf24; }
+.district-kpi-grid .kpi-value { font-size: 24px; }
+.district-main-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; align-items: stretch; }
+.district-chart { height: 760px; }
+.district-legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.district-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.district-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.leg-dom { background: #10b981; }
+.leg-agri { background: #22d3ee; }
+.leg-ind { background: #f59e0b; }
+.district-select { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; font-size: 12px; color: var(--muted); }
+.district-select select { background: #0f1b28; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.district-detail-name { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.district-detail-name strong { font-size: 20px; color: var(--text); }
+.merged-badge { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: rgba(245,158,11,.16); color: #fbbf24; border: 1px solid rgba(245,158,11,.3); }
+.district-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 14px; }
+.district-metrics div { padding: 12px; background: rgba(255,255,255,.02); border: 1px solid var(--border); border-radius: 8px; }
+.district-metrics dt { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.district-metrics dd { margin: 0; font-size: 18px; font-weight: 700; color: var(--text); }
+.merged-note { margin: 0 0 12px; padding: 12px; border-radius: 8px; background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.25); color: #f3e7c3; font-size: 12px; line-height: 1.6; }
+.table-wrap { overflow-x: auto; }
+.district-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.district-table th, .district-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.district-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.district-table td { color: var(--text); }
+.district-table tbody tr:hover { background: rgba(255,255,255,.03); cursor: pointer; }
+.district-table tbody tr.selected-row { background: rgba(16,185,129,.08); }
+.source-meta { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 0; }
+.source-meta div { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.source-meta dt { font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+.source-meta dd { margin: 0; font-size: 13px; color: var(--text); word-break: break-word; }
+.source-meta a { color: #22d3ee; }
+.limitations-list { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.compact-error { padding: 10px 0; }
+.district-tooltip small { display: block; margin-top: 6px; color: var(--muted); font-size: 10px; }
+
 @media (max-width: 768px) {
   .sidebar { width: 256px; transform: translateX(-100%); box-shadow: 12px 0 30px rgba(0,0,0,.35); }
   .sidebar.sidebar-open { transform: translateX(0); }
@@ -262,6 +300,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .date-controls input { width: 100%; }
   .overview-chart, .daily-chart { height: 290px; }
   .monthly-chart { height: 270px; }
+  .district-main-grid { grid-template-columns: 1fr; }
+  .district-chart { height: 560px; }
+  .source-meta { grid-template-columns: 1fr; }
 }
 @media (max-width: 430px) {
   .topbar-actions { margin-left: auto; }
