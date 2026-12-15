@@ -199,4 +199,19 @@ describe('App', () => {
     });
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
+
+  it('allows keyboard selection of district table rows', async () => {
+    mockBaseApi();
+    render(<App />);
+    await waitFor(() => expect(screen.getByText('Telangana PowerIQ')).toBeInTheDocument());
+    fireEvent.click(screen.getAllByRole('button', { name: 'District Profiles' })[0]);
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'District Data Table' })).toBeInTheDocument());
+    const row = screen.getAllByText('Jayashankar*').find(el => el.closest('tr'))?.closest('tr');
+    expect(row).toBeTruthy();
+    (row as HTMLElement).focus();
+    fireEvent.keyDown(row as HTMLElement, { key: 'Enter' });
+    await waitFor(() => {
+      expect(screen.getAllByText(/Includes Mulugu \(merged source row\)/i).length).toBeGreaterThan(0);
+    });
+  });
 });

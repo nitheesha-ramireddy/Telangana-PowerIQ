@@ -418,7 +418,7 @@ export default function App() {
                             <BarChart data={chartData} layout="vertical" margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
                               <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#233747" />
                               <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: '#91a4b7' }} tickLine={false} axisLine={false} unit="%" />
-                              <YAxis type="category" dataKey="name" width={132} tick={{ fontSize: 10, fill: '#91a4b7' }} tickLine={false} axisLine={false} />
+                              <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 10, fill: '#91a4b7' }} tickLine={false} axisLine={false} />
                               <Tooltip content={({ active, payload, label }) => {
                                 if (!active || !payload?.length) return null;
                                 const row = rows.find(r => r.source_district_name === label);
@@ -472,11 +472,11 @@ export default function App() {
                     <div className="panel-heading"><div><h2>District Data Table</h2><p>All source rows from the official 2023-24 figure</p></div></div>
                     <div className="table-wrap">
                       <table className="district-table">
-                        <thead><tr><th>Source district</th><th>Domestic %</th><th>Agricultural %</th><th>Industrial & other %</th><th>Sum %</th><th>Note</th></tr></thead>
+                        <thead><tr><th scope="col">Source district</th><th scope="col">Domestic %</th><th scope="col">Agricultural %</th><th scope="col">Industrial & other %</th><th scope="col">Sum %</th><th scope="col">Note</th></tr></thead>
                         <tbody>
                           {rows.map(r => (
-                            <tr key={r.source_district_name} className={r.source_district_name === selected?.source_district_name ? 'selected-row' : ''} onClick={() => setSelectedDistrict(r.source_district_name)}>
-                              <td>{r.source_district_name}{r.is_merged_source_row ? ' *' : ''}</td>
+                            <tr key={r.source_district_name} className={r.source_district_name === selected?.source_district_name ? 'selected-row' : ''} onClick={() => setSelectedDistrict(r.source_district_name)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDistrict(r.source_district_name); } }} tabIndex={0}>
+                              <td>{r.source_district_name}</td>
                               <td>{formatNum(r.domestic_pct)}</td>
                               <td>{formatNum(r.agricultural_pct)}</td>
                               <td>{formatNum(r.industrial_other_pct)}</td>
