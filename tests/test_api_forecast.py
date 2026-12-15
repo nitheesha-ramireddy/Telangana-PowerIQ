@@ -44,3 +44,55 @@ def test_latest_forecast_value_error():
         m.side_effect = ValueError("cannot build features")
         resp = client.get("/api/v1/forecast/latest")
         assert resp.status_code == 422
+
+
+def test_refresh_endpoint_returns_result():
+    fake = {
+        "status": "success",
+        "message": "Refresh completed.",
+        "requested_from": "2026-12-14",
+        "requested_to": "2026-12-15",
+        "latest_energy_met_before": "2026-12-13",
+        "latest_energy_met_after": "2026-12-14",
+        "rows_parsed": 1,
+        "accepted_inserts_attempted": 15,
+        "missing_dates_in_source": ["2026-12-15"],
+        "validation_issues": [],
+        "dry_run": False,
+    }
+    with patch("poweriq.api.routes.forecast.run_tgsldc_refresh", return_value=fake) as m:
+        resp = client.post("/api/v1/forecast/refresh")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["status"] == "success"
+        assert data["latest_energy_met_after"] == "2026-12-14"
+        assert data["missing_dates_in_source"] == ["2026-12-15"]
+        m.assert_called_once_with(from_date=None, to_date=None, dry_run=False)
+
+
+def test_refresh_endpoint_dry_run_param():
+    fake = {
+        "status": "dry_run",
+        "message": "Dry run completed (no DB writes).",
+        "requested_from": "2026-12-14",
+        "requested_to": "2026-12-15",
+        "latest_energy_met_before": "2026-12-13",
+        "latest_energy_met_after": "2026-12-13",
+        "rows_parsed": 1,
+        "accepted_inserts_attempted": 0,
+        "missing_dates_in_source": ["2026-12-15"],
+        "validation_issues": [],
+        "dry_run": True,
+    }
+    with patch("poweriq.api.routes.forecast.run_tgsldc_refresh", return_value=fake) as m:
+        resp = client.post("/api/v1/forecast/refresh?dry_run=true")
+        assert resp.status_code == 200
+        assert resp.json()["dry_run"] is True
+        m.assert_called_once_with(from_date=None, to_date=None, dry_run=True)
+
+
+def test_refresh_endpoint_handles_failure():
+    with patch("poweriq.api.routes.forecast.run_tgsldc_refresh", side_effect=RuntimeError("boom")):
+        resp = client.post("/api/v1/forecast/refresh")
+        assert resp.status_code == 500
+        assert "Refresh failed" in resp.json()["detail"]

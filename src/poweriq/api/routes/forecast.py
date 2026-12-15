@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from poweriq.api.services.forecast_service import ForecastService
+from poweriq.api.services.refresh_service import run_tgsldc_refresh
 
 
 router = APIRouter(prefix="/api/v1/forecast", tags=["forecast"])
@@ -101,3 +102,18 @@ def model_info():
         forecast_horizon=info.get("forecast_horizon", ""),
         evaluation_metrics_note=info.get("evaluation_metrics_note", ""),
     )
+
+
+@router.post("/refresh")
+def refresh_tgsldc_data(
+    from_date: str | None = Query(default=None, description="YYYY-MM-DD (optional)"),
+    to_date: str | None = Query(default=None, description="YYYY-MM-DD (optional, defaults to today IST)"),
+    dry_run: bool = Query(default=False),
+):
+    """Trigger a safe, idempotent TGSLDC refresh. Never fabricates missing values."""
+    try:
+        return run_tgsldc_refresh(from_date=from_date, to_date=to_date, dry_run=dry_run)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Refresh failed: {type(e).__name__}: {e}") from e
